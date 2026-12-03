@@ -66,6 +66,11 @@ const VEHICLES = {
       sym('prop', -0.3, 0, 0.4, 0.6, 7.0, 'prop'),
     ],
   },
+  // Winnie, Brad's West Highland terrier: about 2 ft long x 1 ft wide, about 1.2 ft tall, white. Anchor = nose tip.
+  dog: {
+    label: 'Winnie (Westie)', color: 0xffffff, pivotU: 1, length: 2, span: 1,
+    parts: [sym('head', 0, 0.6, 0.3, 0.7, 1.2), sym('body', 0.6, 2.0, 0.5, 0.2, 1.1)],
+  },
   boat: {
     label: 'Boat on trailer (24 ft)', color: 0xff4fa8, pivotU: 14, length: 24, span: 8,
     parts: [],
@@ -177,14 +182,15 @@ function build(vk) {
   scene.add(g); return g;
 }
 for (const k of Object.keys(VEHICLES)) V[k] = build(k);
-const TAG = { maule: ['MAULE', '#a8843f'], rv: ['RV-6A', '#1f5fd6'], boat: ['BOAT', '#e0388f'] };
+const TAG = { dog: ['WINNIE', '#8a7f6f'], maule: ['MAULE', '#a8843f'], rv: ['RV-6A', '#1f5fd6'], boat: ['BOAT', '#e0388f'] };
 const addTag = (k) => { const l = label(TAG[k][0], TAG[k][1], 0.7); l.position.set(-VEHICLES[k].length / 2 + (k === 'boat' ? 4 : 0), 9.5, 0); V[k].add(l); };
 for (const k of Object.keys(V)) addTag(k);
 let boatC = false; // true = trailer tongue collapsed (shorter boat); the size is BOAT_COLLAPSE_FT in the model
 function setBoatC(c) { c = !!c; if (c === boatC) return; boatC = c; setBoatCollapsed(c); const old = V.boat, vis = old.visible, pos = old.position.clone(), ry = old.rotation.y; scene.remove(old); V.boat = build('boat'); addTag('boat'); V.boat.visible = vis; V.boat.position.copy(pos); V.boat.rotation.y = ry; const b = document.getElementById('cTongue'); if (b) b.checked = c; }
 const setPose = (k, p) => { V[k].position.set(p[0], 0, -p[1]); V[k].rotation.y = p[2] * rad; };
-const SN = { maule: 'Maule', rv: 'RV', boat: 'Boat' };
-const hideKey = ['maule', 'rv', 'boat']; const PL = ['maule', 'rv'];
+const SN = { maule: 'Maule', rv: 'RV', boat: 'Boat', dog: 'Winnie' };
+const DOG_DEFAULT = [37.5, 9, 90]; // Winnie's default spot: along the right wall, clear of the RV and Maule in every option
+const hideKey = ['maule', 'rv', 'boat', 'dog']; const PL = ['maule', 'rv'];
 // UI
 const topEl = document.getElementById('top'), side = document.getElementById('side'), msg = document.getElementById('msg');
 let custom = false; const wantCustom = q.get('opt') === 'custom'; let cur = (wantCustom ? '' : q.get('opt')) || DATA.REC, anim = null, showDims = true, showClr = true; const clrG = new THREE.Group(); scene.add(clrG);
@@ -203,7 +209,7 @@ function setView(v) { const c = new THREE.Vector3(H.W / 2, 0, -H.D / 2 + 3); con
   if (v === 'top') cam.position.set(c.x, 78, c.z + 0.01); else if (v === 'door') cam.position.set(H.W / 2, 7, 26); else cam.position.set(-20, 46, 52); cam.up.set(0, 1, 0); if (v === 'top') cam.up.set(0, 0, -1); controls.update(); }
 const nice = { nosewheel: 'nose wheel', mainL: 'main wheel', mainR: 'main wheel', tailwheel: 'tail wheel', strut0: 'wing strut', strut1: 'wing strut', strut2: 'wing strut', strut3: 'wing strut', tailcone2: 'tail',  'wingL-out': 'wing tip', 'wingR-out': 'wing tip', 'wingL-in': 'wing', 'wingR-in': 'wing', hstab: 'tail', fin: 'tail fin', prop: 'prop', hull: 'hull', bow: 'bow', windshield: 'windshield', fenderL: 'trailer fender', fenderR: 'trailer fender', tongue: 'trailer tongue', cowl: 'nose', cabin: 'cabin', tailcone: 'tail', drive: 'drive' };
 function select(id) { exitCustom(); cur = id; anim = null; const o = DATA.OPTIONS.find((x) => x.id === id), R = DATA.results[id]; setBoatC(o.boatCollapsed);
-  for (const k of hideKey) { V[k].visible = !!o.poses[k]; if (o.poses[k]) setPose(k, o.poses[k]); }
+  for (const k of hideKey) { const pz = o.poses[k] || (k === 'dog' ? DOG_DEFAULT : null); V[k].visible = !!pz; if (pz) setPose(k, pz); }
   for (const [k, b] of Object.entries(optBtns)) b.classList.toggle('on', k === id); for (const [k, b] of Object.entries(animBtns)) b.style.display = o.poses[k] ? '' : 'none';
   clrG.clear(); for (const [pair, c] of Object.entries(R.clear)) { const colr = c.d < 1 ? '#b3382c' : c.d < 2 ? '#c27a10' : '#2f7d3e'; const txt = (c.d <= 0 ? 'VERT ' + c.vgap + ' ft' : c.d.toFixed(1) + ' ft') + (c.overlapPlan ? ' under' : ''); const s = label(txt, colr, 0.75); s.position.copy(P3(c.at[0], c.at[1], Math.max(c.at[2], 3) + 2.2)); clrG.add(s); }
   const T = DATA.TEXT[id], rate = DATA.RATE[id]; const ex = R.exits;
@@ -213,7 +219,7 @@ function select(id) { exitCustom(); cur = id; anim = null; const o = DATA.OPTION
   <h4>Pros</h4><ul>${T.pros.map((t) => `<li class="p">${t}</li>`).join('')}</ul><h4>Watch-outs</h4><ul>${T.cons.map((t) => `<li class="c">${t}</li>`).join('')}</ul>
   <h4>Tightest gaps</h4>${Object.entries(R.clear).map(([p, c]) => `<div class="row"><span>${p.split('-').map((x) => VEHICLES[x] ? SN[x] : 'boat').join(' ↔ ')}: ${nice[c.a] || c.a} / ${nice[c.b] || c.b}</span><b>${c.overlapPlan ? c.vgap + ' ft of height clearance' : c.d + ' ft'}</b></div>`).join('')}
   <div class="legend" style="margin-top:8px;font-size:11px"><span style="background:#2f7d3e"></span>2 ft+ <span style="background:#c27a10;margin-left:8px"></span>1-2 ft <span style="background:#b3382c;margin-left:8px"></span>under 1 ft</div>
-  <p class="src">Real sizes: RV-6A 23' span x 20'2" long; Maule 30'10" span x 22' long x about 6.2' tall, wing underside about 5'1" (estimate), prop about 6.4' parked vertical (12-6); boat 24' long x 8' wide on its trailer with the tongue not collapsed (Brad), or about 21' with the tongue collapsed (Option 5; the collapsed length is an estimate, measure it); Maule tail 115" (9.58') wide. Clearances include a 0.3 ft safety margin for movement. Wing, tail and boat heights are estimates and a 0.75 ft vertical safety margin is used: measure before committing. The boat is fixed and never moves.</p>`;
+  <p class="src">Real sizes: RV-6A 23' span x 20'2" long; Maule 30'10" span x 22' long x about 6.2' tall, wing underside about 5'1" (estimate), prop about 6.4' parked vertical (12-6); Winnie the Westie about 2' x 1' (white; she can be moved in Custom / Sandbox, shown at her default spot by the right wall in the options); boat 24' long x 8' wide on its trailer with the tongue not collapsed (Brad), or about 21' with the tongue collapsed (Option 5; the collapsed length is an estimate, measure it); Maule tail 115" (9.58') wide. Clearances include a 0.3 ft safety margin for movement. Wing, tail and boat heights are estimates and a 0.75 ft vertical safety margin is used: measure before committing. The boat is fixed and never moves.</p>`;
   msg.textContent = o.desc; document.getElementById('ttl').textContent = (o.ref ? 'Today' : id) + ': ' + o.name + (id === DATA.REC ? '  ★ RECOMMENDED' : ''); }
 const wrapA = (a) => ((a % 360) + 540) % 360 - 180;
 function play(target) { const R = DATA.results[cur], e = R.exits[target]; select(cur); if (!e || !e.ok) { msg.textContent = 'Not possible by hand with the others in place.'; return; }
@@ -222,7 +228,7 @@ function play(target) { const R = DATA.results[cur], e = R.exits[target]; select
 function tick(dt) { if (!anim) return; const L = anim.legs[anim.i]; anim.t += dt * 4.5; const n = L.path.length - 1; if (anim.t >= n) { setPose(L.k, L.path[n]); anim.i++; anim.t = 0; if (anim.i >= anim.legs.length) { anim = null; msg.textContent += ' Done: it is outside the door.'; } return; }
   const i = Math.floor(anim.t), f = anim.t - i, a = L.path[i], b = L.path[i + 1]; setPose(L.k, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + wrapA(b[2] - a[2]) * f]); }
 // ===== CUSTOM / SANDBOX =====
-const KS = ['maule', 'rv', 'boat'], STORE = 'hangarCustomLayout.v1', STAMP_DEFAULT = { maule: [30, 9, -90], rv: [20, 30, 90], boat: BOAT_L_DEFAULT() };
+const KS = ['maule', 'rv', 'boat', 'dog'], STORE = 'hangarCustomLayout.v1', STAMP_DEFAULT = { maule: [30, 9, -90], rv: [20, 30, 90], boat: BOAT_L_DEFAULT(), dog: DOG_DEFAULT };
 function BOAT_L_DEFAULT() { return [5.4, 13.8, -90]; }
 let CL = null, selK = 'maule', startId = DATA.REC, drag = null, snapAng = true, snapPos = false;
 const footG = new THREE.Group(); footG.visible = false; scene.add(footG);
@@ -255,7 +261,7 @@ function rollOut(k, L) { const h = L[k][2] * rad, f = [Math.cos(h), Math.sin(h)]
   return { ok: false, blocked: [...blocked] }; }
 function evalLayout(L) {
   const boxes = {}, bad = {}, walls = {}, door = {}, pairs = [], exits = {}; for (const k of KS) { boxes[k] = vehicleBoxes(k, L[k]); bad[k] = false; }
-  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const a = KS[i], b = KS[j]; let best = { d: 1e9 }, ov = false;
+  for (let i = 0; i < KS.length; i++) for (let j = i + 1; j < KS.length; j++) { const a = KS[i], b = KS[j]; let best = { d: 1e9 }, ov = false;
     for (const pa of boxes[a]) for (const pb of boxes[b]) { const cp = closestPlan(pa.poly, pb.poly), vg = Math.max(pa.z0 - pb.z1, pb.z0 - pa.z1, 0), d = Math.hypot(cp.d, vg); if (cp.d === 0 && vg === 0) ov = true; if (d < best.d) best = { d, ptA: cp.a, ptB: cp.b, za: (pa.z0 + pa.z1) / 2, zb: (pb.z0 + pb.z1) / 2, vg, pd: cp.d }; }
     pairs.push({ a, b, ov, ...best }); if (ov) { bad[a] = bad[b] = true; } }
   for (const k of KS) { let out = false, gap = 1e9, at = null, wall = ''; const pts = boxes[k].flatMap((b) => b.poly);
@@ -266,19 +272,19 @@ function evalLayout(L) {
   return { boxes, bad, pairs, walls, door, exits }; }
 function saveLocal() { try { localStorage.setItem(STORE, JSON.stringify(CL)); return true; } catch { return false; } }
 function loadLocal() { try { const t = localStorage.getItem(STORE); return t ? parseLayout(t) : null; } catch { return null; } }
-function parseLayout(t) { try { const j = JSON.parse(t.trim()), L = {}; for (const k of KS) { const v = j[k] || (j.layout && j.layout[k]); if (!Array.isArray(v) || v.length < 3 || v.slice(0, 3).some((n) => typeof n !== 'number' || !isFinite(n))) return null; L[k] = v.slice(0, 3).map(Number); } L.boatC = !!(j.boatC || (j.layout && j.layout.boatC)); return L; } catch { return null; } }
+function parseLayout(t) { try { const j = JSON.parse(t.trim()), L = {}; for (const k of KS) { const v = j[k] || (j.layout && j.layout[k]) || (k === 'dog' ? DOG_DEFAULT : null); if (!Array.isArray(v) || v.length < 3 || v.slice(0, 3).some((n) => typeof n !== 'number' || !isFinite(n))) return null; L[k] = v.slice(0, 3).map(Number); } L.boatC = !!(j.boatC || (j.layout && j.layout.boatC)); return L; } catch { return null; } }
 const layoutText = () => JSON.stringify({ hangar: "40x35 ft, x across the door, y toward the back wall, heading in degrees (90 = toward back wall)", boatC: !!CL.boatC, ...Object.fromEntries(KS.map((k) => [k, CL[k].map(r1)])) });
 function enterCustom(from) { custom = true; anim = null; const saved = !from && loadLocal(); CL = saved || fromOption(from || startId); startId = from || startId; selK = selK || 'maule';
   for (const [k, b] of Object.entries(optBtns)) b.classList.remove('on'); custBtn.classList.add('on'); for (const b of Object.values(animBtns)) b.style.display = 'none';
   for (const k of KS) V[k].visible = true; footG.visible = true; clrG.clear();
   const opts = DATA.OPTIONS.map((o) => `<option value="${o.id}"${o.id === startId ? ' selected' : ''}>${o.ref ? 'Today' : o.id + ': ' + o.short}</option>`).join('');
-  side.innerHTML = `<span class="badge">✎ CUSTOM / SANDBOX</span><h2>Move everything yourself</h2><div class="src">Drag a plane or the boat on the floor. Drag the gold dot to rotate. Anything red overlaps or leaves the hangar. Door is the bottom edge in top view.</div>
+  side.innerHTML = `<span class="badge">✎ CUSTOM / SANDBOX</span><h2>Move everything yourself</h2><div class="src">Drag a plane, the boat or Winnie on the floor. Drag the gold dot to rotate. Anything red overlaps or leaves the hangar. Door is the bottom edge in top view.</div>
   <h4>Start from</h4><div class="ctl"><select id="cStart">${opts}</select><button class="sm" id="cLoadStart">Load</button><button class="sm" id="cReset">Reset</button></div>
   <h4>Selected</h4><div class="ctl" id="cSel">${KS.map((k) => `<button class="sm" data-k="${k}">${SN[k]}</button>`).join('')}</div>
   <div class="ctl"><button class="sm" data-rot="-15">⟲ 15°</button><button class="sm" data-rot="15">⟳ 15°</button><button class="sm" data-rot="-1">⟲ 1°</button><button class="sm" data-rot="1">⟳ 1°</button><button class="sm" data-rot="180">Flip 180°</button></div>
   <div class="ctl"><button class="sm" data-n="-1,0">◀ ½ ft</button><button class="sm" data-n="1,0">½ ft ▶</button><button class="sm" data-n="0,1">▲ back ½ ft</button><button class="sm" data-n="0,-1">▼ door ½ ft</button></div>
   <div class="ctl"><label>Heading <input type="number" id="cHead" step="1" style="width:70px"></label><label><input type="checkbox" id="cSnapA" checked> 15° snap</label><label><input type="checkbox" id="cSnapP"> 1 ft snap</label></div>
-  <h4>Boat trailer tongue</h4><div class="ctl"><label><input type="checkbox" id="cTongue"> Tongue collapsed (boat about 3 ft shorter, ESTIMATE: measure it)</label></div>
+  <div class="src">Winnie (Westie) is about 2 ft x 1 ft; drag her or her tag, rotate like the rest. Keys: 1 Maule, 2 RV, 3 Boat, 4 Winnie.</div><h4>Boat trailer tongue</h4><div class="ctl"><label><input type="checkbox" id="cTongue"> Tongue collapsed (boat about 3 ft shorter, ESTIMATE: measure it)</label></div>
   <h4>Save / share</h4><div class="ctl"><button class="sm" id="cSave">Save in this browser</button><button class="sm" id="cLoad">Load saved</button><button class="sm" id="cCopy">Copy layout text</button><button class="sm" id="cApply">Apply text below</button></div><textarea id="cText" spellcheck="false"></textarea><div class="src" id="cNote"></div>
   <h4>Live check</h4><div id="fb"></div>`;
   const $ = (id) => document.getElementById(id);
@@ -293,7 +299,7 @@ function enterCustom(from) { custom = true; anim = null; const saved = !from && 
   $('cLoad').onclick = () => { const L = loadLocal(); if (L) { CL = L; refresh(); note('Loaded your saved layout.'); } else note('No saved layout in this browser yet.'); };
   $('cCopy').onclick = async () => { const t = layoutText(); $('cText').value = t; try { await navigator.clipboard.writeText(t); note('Layout text copied.'); } catch { $('cText').select(); note('Select the text and copy it.'); } };
   $('cApply').onclick = () => { const L = parseLayout($('cText').value); if (L) { CL = L; refresh(); note('Layout applied.'); } else note('That text is not a valid layout.'); };
-  msg.textContent = 'Custom: drag a plane or the boat; drag the gold dot to rotate (15° snap). Red = overlap or outside the hangar.'; document.getElementById('ttl').textContent = 'Custom layout';
+  msg.textContent = 'Custom: drag a plane, the boat or Winnie; drag the gold dot to rotate (15° snap). Red = overlap or outside the hangar.'; document.getElementById('ttl').textContent = 'Custom layout';
   refresh(); }
 function note(t) { const n = document.getElementById('cNote'); if (n) n.textContent = t; }
 function exitCustom() { if (!custom) return; custom = false; drag = null; controls.enabled = true; footG.visible = false; handle.visible = false; handleLine.visible = false; custBtn.classList.remove('on'); clrG.clear();
@@ -311,7 +317,7 @@ function refresh() { if (!custom) return; setBoatC(CL.boatC); const E = evalLayo
   const fb = document.getElementById('fb'); if (!fb) return; const rows = [], bads = [];
   for (const p of E.pairs) { if (p.ov) bads.push(`${SN[p.a]} and ${SN[p.b]} overlap`); rows.push(`<div class="row"><span>${SN[p.a]} ↔ ${SN[p.b]}</span><b class="${p.ov || p.d < 1 ? 'warn' : p.d < 2 ? '' : 'ok'}">${p.ov ? 'OVERLAP' : p.d.toFixed(1) + ' ft'}</b></div>`); }
   for (const k of KS) { const w = E.walls[k]; if (w.out) bads.push(`${SN[k]} is outside the hangar`); rows.push(`<div class="row"><span>${SN[k]} ↔ ${w.wall}</span><b class="${w.out || w.gap < 1 ? 'warn' : w.gap < 2 ? '' : 'ok'}">${w.out ? 'OUTSIDE' : w.gap.toFixed(1) + ' ft'}</b></div>`); }
-  const dr = KS.map((k) => { const d = E.door[k]; return `<div class="row"><span>${SN[k]} ${k === 'boat' ? 'width' : 'wingspan'} ${r1(d.span)} ft in ${H.doorW} ft door</span><b class="${d.okSpan ? 'ok' : 'warn'}">${d.okSpan ? r1(d.side) + ' ft each side' : 'TOO WIDE'}</b></div>${d.okExt ? '' : `<div class="row"><span>${SN[k]} as turned is ${r1(d.ext)} ft across</span><b class="warn">wider than door</b></div>`}`; }).join('');
+  const dr = KS.map((k) => { const d = E.door[k]; return `<div class="row"><span>${SN[k]} ${k === 'boat' || k === 'dog' ? 'width' : 'wingspan'} ${r1(d.span)} ft in ${H.doorW} ft door</span><b class="${d.okSpan ? 'ok' : 'warn'}">${d.okSpan ? r1(d.side) + ' ft each side' : 'TOO WIDE'}</b></div>${d.okExt ? '' : `<div class="row"><span>${SN[k]} as turned is ${r1(d.ext)} ft across</span><b class="warn">wider than door</b></div>`}`; }).join('');
   const ex = KS.map((k) => { const e = E.exits[k]; return `<div class="row"><span>${SN[k]} rolls out</span><b class="${e.ok ? (e.first ? '' : 'ok') : 'warn'}">${e.ok ? (e.first ? `after the ${e.first.map((x) => SN[x]).join(' + ')} moves (${e.how}, ~${e.ft} ft)` : `on its own (${e.how}, ~${e.ft} ft)`) : e.blocked.length ? `blocked by the ${e.blocked.map((x) => SN[x]).join(' + ')}` : 'no straight path out'}</b></div>`; }).join('');
   fb.innerHTML = (bads.length ? `<div class="fbbad">${bads.join('<br>')}</div>` : '<div class="fbgood">No overlaps. Everything is inside the hangar.</div>') + `<h4>Clearances</h4>${rows.join('')}<h4>Door check</h4>${dr}<h4>Can it roll out? (straight line, hand-towed)</h4>${ex}<p class="src">Straight-line check only (nose-first, tail-first or sideways) with a small safety margin; a wiggle-and-turn by hand may do better. Heights are estimates. The page shows ft; the door is assumed ${H.doorW} ft.</p>`; }
 // pointer interaction
@@ -327,7 +333,7 @@ cvs.addEventListener('pointermove', (e) => { if (!custom || !drag) return; setRa
   else { const dx = fp[0] - p[0], dy = fp[1] - p[1]; if (Math.hypot(dx, dy) > 0.5) { let a = Math.atan2(dy, dx) / rad; if (snapAng) a = Math.round(a / 15) * 15; p[2] = wrapA(a); } }
   refresh(); });
 const endDrag = () => { if (drag) { drag = null; controls.enabled = true; } }; cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
-addEventListener('keydown', (e) => { if (!custom || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === 'q') rotateSel(-15); else if (k === 'e') rotateSel(15); else if (k === '1') { selK = 'maule'; refresh(); } else if (k === '2') { selK = 'rv'; refresh(); } else if (k === '3') { selK = 'boat'; refresh(); }
+addEventListener('keydown', (e) => { if (!custom || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === 'q') rotateSel(-15); else if (k === 'e') rotateSel(15); else if (k === '1') { selK = 'maule'; refresh(); } else if (k === '2') { selK = 'rv'; refresh(); } else if (k === '3') { selK = 'boat'; refresh(); } else if (k === '4') { selK = 'dog'; refresh(); }
   else { const m = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }[k]; if (m) { CL[selK][0] += m[0] * 0.5; CL[selK][1] += m[1] * 0.5; refresh(); e.preventDefault(); } } });
 
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', resize); resize();
