@@ -21,14 +21,15 @@ button.rec{border:2px solid var(--gold)}button.rec.on{background:var(--gold);col
 .fbbad{background:#fbe3df;border-radius:8px;padding:6px 8px;margin:6px 0;color:#8f2a20;font-weight:700}.fbgood{background:#e3f1e3;border-radius:8px;padding:6px 8px;margin:6px 0;color:#2a6a34;font-weight:700}
 button.cust{border:2px solid var(--bronze)}button.cust.on{background:var(--bronze);color:#fff}
 @media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:60vh 40vh}#side{border-left:0;border-top:1px solid #d9ccb4}}
+#gest{position:absolute;right:10px;bottom:52px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#gest button{background:rgba(43,37,32,.9);color:#fff;border-color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.25)}#gest button.on{background:#c8962e;border-color:#c8962e}
 #tg{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}#tg button{background:rgba(43,37,32,.9);color:#fff;border-color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.25)}
 body.hc #top,body.hc #msg{display:none}body.hs #app{grid-template-columns:1fr}body.hs #side{display:none}
 @media(max-width:820px){#msg{max-width:calc(100% - 190px)}body.hs #app{grid-template-rows:100dvh}#app{height:100dvh}body.hc:not(.hs) #app{grid-template-rows:68dvh 32dvh}}
-body.clean #top,body.clean #msg,body.clean #side,body.clean #tg{display:none}#ttl{display:none}body.clean #ttl{display:block;position:absolute;left:16px;top:12px;font:700 22px Montserrat,sans-serif;background:rgba(251,247,240,.92);padding:8px 14px;border-radius:10px;border:2px solid var(--gold)}body.clean #app{grid-template-columns:1fr}
+body.clean #top,body.clean #msg,body.clean #side,body.clean #tg,body.clean #gest{display:none}#ttl{display:none}body.clean #ttl{display:block;position:absolute;left:16px;top:12px;font:700 22px Montserrat,sans-serif;background:rgba(251,247,240,.92);padding:8px 14px;border-radius:10px;border:2px solid var(--gold)}body.clean #app{grid-template-columns:1fr}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
-<div id="app"><div id="view"><div id="ttl"></div><div id="top"></div><div id="tg"><button id="tgC"></button><button id="tgS"></button></div><div id="msg">Drag to orbit, scroll to zoom, right-drag to pan. Door is at the front (nearest wall).</div></div><div id="side"></div></div>
+<div id="app"><div id="view"><div id="ttl"></div><div id="top"></div><div id="tg"><button id="tgC"></button><button id="tgS"></button></div><div id="gest"><button id="gTilt" title="One finger tilts and rolls instead of panning">⤡ Tilt/Roll: off</button><button id="gReset">⟲ Reset view</button></div><div id="msg">Mouse: drag to orbit, scroll to zoom, right-drag to pan. Touch: 1 finger pans (or drags an item), 2 fingers pinch + twist to spin, 3 fingers drag to tilt and roll. Door is at the front (nearest wall).</div></div><div id="side"></div></div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -146,7 +147,7 @@ const H = HANGAR, FT = (v) => { const f = Math.floor(v), i = Math.round((v - f) 
 const view = document.getElementById('view'), renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; view.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3ece1);
-const cam = new THREE.PerspectiveCamera(35, 1, 0.5, 400); const controls = new OrbitControls(cam, renderer.domElement); controls.enableDamping = true;
+const cam = new THREE.PerspectiveCamera(35, 1, 0.5, 400); const controls = new OrbitControls(cam, renderer.domElement); controls.enableDamping = true; controls.touches = { ONE: null, TWO: null };
 scene.add(new THREE.HemisphereLight(0xffffff, 0xcdbfa6, 1.0)); const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(-15, 40, 30); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 140 }); scene.add(sun);
 const P3 = (x, y, z) => new THREE.Vector3(x, z, -y);
@@ -208,7 +209,7 @@ topEl.appendChild(Object.assign(document.createElement('span'), { style: 'flex-b
 btn('Top view', () => setView('top')); btn('3/4 view', () => setView('three')); btn('Door view', () => setView('door'));
 btn('Dimensions', function () { showDims = !showDims; dimsG.visible = showDims; this.classList.toggle('on', showDims); }, 'on'); btn('Clearances', function () { showClr = !showClr; clrG.visible = showClr; this.classList.toggle('on', showClr); }, 'on');
 const animBtns = { maule: btn('▶ Maule out', () => play('maule')), rv: btn('▶ RV out', () => play('rv')) }; btn('Reset', () => (custom ? customReset() : select(cur)));
-function setView(v) { const c = new THREE.Vector3(H.W / 2, 0, -H.D / 2 + 3); controls.target.copy(c);
+let curView = 'three'; function setView(v) { curView = v; const c = new THREE.Vector3(H.W / 2, 0, -H.D / 2 + 3); controls.target.copy(c);
   if (v === 'top') cam.position.set(c.x, 78, c.z + 0.01); else if (v === 'door') cam.position.set(H.W / 2, 7, 26); else cam.position.set(-20, 46, 52); cam.up.set(0, 1, 0); if (v === 'top') cam.up.set(0, 0, -1); controls.update(); }
 const nice = { nosewheel: 'nose wheel', mainL: 'main wheel', mainR: 'main wheel', tailwheel: 'tail wheel', strut0: 'wing strut', strut1: 'wing strut', strut2: 'wing strut', strut3: 'wing strut', tailcone2: 'tail',  'wingL-out': 'wing tip', 'wingR-out': 'wing tip', 'wingL-in': 'wing', 'wingR-in': 'wing', hstab: 'tail', fin: 'tail fin', prop: 'prop', hull: 'hull', bow: 'bow', windshield: 'windshield', fenderL: 'trailer fender', fenderR: 'trailer fender', tongue: 'trailer tongue', cowl: 'nose', cabin: 'cabin', tailcone: 'tail', drive: 'drive' };
 function select(id) { exitCustom(); cur = id; anim = null; const o = DATA.OPTIONS.find((x) => x.id === id), R = DATA.results[id]; setBoatC(o.boatCollapsed);
@@ -336,13 +337,33 @@ cvs.addEventListener('pointermove', (e) => { if (!custom || !drag) return; setRa
   else { const dx = fp[0] - p[0], dy = fp[1] - p[1]; if (Math.hypot(dx, dy) > 0.5) { let a = Math.atan2(dy, dx) / rad; if (snapAng) a = Math.round(a / 15) * 15; p[2] = wrapA(a); } }
   refresh(); });
 const endDrag = () => { if (drag) { drag = null; controls.enabled = true; } }; cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
+
+// Touch gestures (iPhone-friendly, pointer events): 1 finger pans the floor (item drag wins), 2 fingers pinch-zoom + twist spins the scene (yaw about vertical),
+// 3 fingers drag = tilt (vertical) and roll on the Z / view axis (horizontal). "Tilt/Roll" toggle makes one finger do tilt+roll. Mouse keeps OrbitControls.
+const tp = new Map(); let tg = null, tiltMode = false; const YAX = new THREE.Vector3(0, 1, 0), RAXIS = new THREE.Vector3();
+const spinAbout = (axis, ang) => { const o = cam.position.clone().sub(controls.target).applyAxisAngle(axis, ang); cam.position.copy(controls.target).add(o); cam.up.applyAxisAngle(axis, ang); };
+const polar = (o) => Math.acos(Math.max(-1, Math.min(1, o.y / o.length())));
+function tiltBy(ang) { cam.updateMatrixWorld(); RAXIS.setFromMatrixColumn(cam.matrixWorld, 0).normalize(); const o0 = cam.position.clone().sub(controls.target), o1 = o0.clone().applyAxisAngle(RAXIS, ang); if (o1.y < 2 || (polar(o1) < 0.02 && polar(o1) < polar(o0))) return; spinAbout(RAXIS, ang); }
+function rollBy(ang) { const d = controls.target.clone().sub(cam.position).normalize(); cam.up.applyAxisAngle(d, ang).normalize(); }
+function zoomBy(f) { const o = cam.position.clone().sub(controls.target); const l = Math.max(6, Math.min(220, o.length() * f)); cam.position.copy(controls.target).add(o.setLength(l)); }
+function panPx(x0, y0, x1, y1) { cam.updateMatrixWorld(); const fl = (x, y) => { setRay({ clientX: x, clientY: y }); const p = new THREE.Vector3(); return ray.ray.intersectPlane(flr, p) ? p : null; }; const a = fl(x0, y0), b = fl(x1, y1); if (!a || !b) return; const d = a.sub(b); if (d.length() > 40) return; cam.position.add(d); controls.target.add(d); }
+function tstats() { const pts = [...tp.values()], n = pts.length; const cx = pts.reduce((s, p) => s + p.x, 0) / n, cy = pts.reduce((s, p) => s + p.y, 0) / n; let d = 0, a = 0; if (n >= 2) { d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); a = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x); } return { n, cx, cy, d, a }; }
+function tgesture() { const s = tstats(), p = tg; tg = s; if (!p || p.n !== s.n) return; const dx = s.cx - p.cx, dy = s.cy - p.cy;
+  if (s.n === 1) { if (drag) return; if (tiltMode) { tiltBy(-dy * 0.006); rollBy(dx * 0.006); } else panPx(p.cx, p.cy, s.cx, s.cy); }
+  else if (s.n === 2) { if (drag) return; if (p.d > 8 && s.d > 8) zoomBy(p.d / s.d); let da = s.a - p.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; spinAbout(YAX, da); panPx(p.cx, p.cy, s.cx, s.cy); }
+  else { tiltBy(-dy * 0.006); rollBy(dx * 0.006); } }
+cvs.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (tp.size >= 2 && drag) { drag = null; } tg = tstats(); e.preventDefault(); });
+cvs.addEventListener('pointermove', (e) => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); tgesture(); e.preventDefault(); });
+const tEnd = (e) => { if (tp.delete(e.pointerId)) tg = tp.size ? tstats() : null; }; cvs.addEventListener('pointerup', tEnd); cvs.addEventListener('pointercancel', tEnd);
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) cvs.addEventListener(ev, (e) => e.preventDefault());
+{ const gt = document.getElementById('gTilt'); gt.onclick = () => { tiltMode = !tiltMode; gt.classList.toggle('on', tiltMode); gt.textContent = '⤡ Tilt/Roll: ' + (tiltMode ? 'on' : 'off'); }; document.getElementById('gReset').onclick = () => setView(curView); }
 addEventListener('keydown', (e) => { if (!custom || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === 'q') rotateSel(-15); else if (k === 'e') rotateSel(15); else if (k === '1') { selK = 'maule'; refresh(); } else if (k === '2') { selK = 'rv'; refresh(); } else if (k === '3') { selK = 'boat'; refresh(); } else if (k === '4') { selK = 'dog'; refresh(); }
   else { const m = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }[k]; if (m) { CL[selK][0] += m[0] * 0.5; CL[selK][1] += m[1] * 0.5; refresh(); e.preventDefault(); } } });
 
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', resize); resize();
 select(cur); if (wantCustom) enterCustom(); setView(q.get('view') || 'three'); let last = performance.now();
 renderer.setAnimationLoop((t) => { for (const gm of glit) { gm.emissiveIntensity = 0.55 + 0.4 * Math.sin(t / 260); if (gm.emissiveMap) gm.emissiveMap.offset.set((t / 9000) % 1, (t / 13000) % 1); } tick((t - last) / 1000); last = t; controls.update(); renderer.render(scene, cam); });
-window.__ready = true; window.__custom = { enter: enterCustom, get layout() { return CL; }, eval: () => evalLayout(CL), refresh, setLayout: (L) => { CL = L; refresh(); }, sel: (k) => { selK = k; refresh(); } }; window.__select = select; window.__view = setView;
+window.__ready = true; window.__custom = { enter: enterCustom, get layout() { return CL; }, eval: () => evalLayout(CL), refresh, setLayout: (L) => { CL = L; refresh(); }, sel: (k) => { selK = k; refresh(); } }; window.__select = select; window.__view = setView; window.__cam = cam; window.__ctl = controls; window.__THREE = THREE;
 
 // Phone show/hide: controls (button rows + caption) and the info panel; remembered in localStorage, default shown.
 { const KEY = 'hangarUi.v1'; let st = { hc: false, hs: false }; try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
