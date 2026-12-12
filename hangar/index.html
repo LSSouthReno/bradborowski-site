@@ -56,5 +56,6 @@ function go(t){if(!(t in P)&&t!=='listings')t='angela';
  else{l.style.display='none';f.style.display='block';const u=P[t];if(f.getAttribute('data-u')!==u){f.setAttribute('data-u',u);f.src=u}}
  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+addEventListener('hashchange',()=>{const x=location.hash.slice(1);go(x==='planner'?'buy-box':x)});
 const h=location.hash.slice(1);go(h==='planner'?'buy-box':h);
 </script></body></html>
