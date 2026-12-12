@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangar Planner | Borowski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--bg:#f4efe8;--card:#fbf8f3;--ink:#2b2622;--mut:#7a6f64;--line:#ded3c2;--gold:#b08d3e;--bronze:#8a5a2b;--floor:#e9dfcd;--bad:#c0392b;--warn:#d98e04;--ok:#4f7a4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.4 Montserrat,system-ui,sans-serif}
+header{padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:3px solid var(--gold);background:#2b2622;color:#f4efe8}
+header h1{font-size:18px;margin:0;letter-spacing:.08em;text-transform:uppercase;font-weight:700}header h1 small{display:block;font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--gold);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:#f4efe8;border:0;padding:8px 14px;font:600 12px Montserrat;cursor:pointer}.seg button.on{background:var(--gold);color:#2b2622}
+.note{background:#fff3d6;border-left:4px solid var(--warn);padding:8px 14px;font-size:12px;margin:10px 18px 0;border-radius:4px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;padding:14px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze);font-weight:700}
+#cv2,#v3{width:100%;border-radius:8px;background:#efe7d8;display:block;touch-action:none}
+#cv2{height:min(66vh,620px)}#v3{height:min(52vh,460px);margin-top:10px}#v3 canvas{display:block;border-radius:8px}
+.tabs{display:none;gap:6px;margin-bottom:8px}
+button,select,input{font:500 13px Montserrat,sans-serif}
+.b{background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--ink)}.b:hover{border-color:var(--gold)}.b.pri{background:var(--gold);border-color:var(--gold);color:#2b2622;font-weight:700}.b.on{background:var(--bronze);color:#fff;border-color:var(--bronze)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}select,input[type=number],input[type=text]{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%}
+input[type=number]{width:92px}
+.chip{border:2px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;background:#fff;font-size:12px}.chip.sel{border-color:var(--gold);background:#f6ecd2}
+.st{font-size:12px;margin:3px 0;padding-left:8px;border-left:4px solid var(--ok)}.st.bad{border-color:var(--bad)}.st.warn{border-color:var(--warn)}.st.info{border-color:var(--gold);color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--bronze);font-size:11px}
+tr.hl td{background:#f6ecd2;font-weight:700}.mut{color:var(--mut);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.grid2 label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.big{font-size:22px;font-weight:700;color:var(--bronze)}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}#cv2{height:62vh}.tabs{display:flex}.hide3{display:none}}
+</style></head><body>
+<header><h1>Hangar Planner<small>KMEV · how many planes fit · cost per owner</small></h1>
+<div class="seg" id="optseg"><button data-o="T">A · T-hangar</button><button data-o="B">B · Box hangar</button></div>
+<div class="mut" style="color:#d8cdb9">Drag planes · handle rotates · wings can overlap if high over low</div></header>
+<div class="note" id="note"><b>Real numbers where we have them:</b> T-hangar $210,000 (rent $450/mo until it sells), box hangar 52×50 ft, $400,000, Blue Sky HOA, owner financing possible. Door sizes, taxes, insurance and fees are placeholders. Every value is editable. Aircraft sizes are published figures, rounded; confirm against the POH.</div>
+<main><div>
+ <div class="card"><div class="tabs"><button class="b on" id="t2">Top view</button><button class="b" id="t3">3D view</button></div>
+  <canvas id="cv2"></canvas><div id="v3"></div>
+  <div class="mut" style="margin-top:6px">Red = collision or outside wall · amber = tighter than the gap setting · green note = wing safely over another wing. Gold line = door.</div></div>
+ <div class="card"><h2>Pro forma</h2><div id="pf"></div></div>
+</div><div>
+ <div class="card"><h2>Planes in the hangar</h2><div class="row"><select id="pick"></select><button class="b pri" id="add">Add plane</button></div>
+  <div class="row" id="chips"></div>
+  <div id="selp"></div></div>
+ <div class="card"><h2>Suggested layouts</h2><div class="row"><button class="b pri" id="sug">Suggest layouts</button><label class="mut">Min gap <input type="number" id="gap" step=".5" min="0" max="5" value="1"> ft</label></div>
+  <div class="row" id="lay"></div><div class="mut" id="laymsg"></div>
+  <div class="row"><button class="b" id="copy">Copy layout</button><button class="b" id="save">Save</button><button class="b" id="load">Load</button><button class="b" id="reset">Reset</button></div></div>
+ <div class="card"><h2>Fit and access</h2><div id="stat"></div></div>
+ <div class="card"><h2>What actually fits (auto-checked, 1 ft gap)</h2>
+ <div class="st"><b>Box 52×50:</b> 4 RV-class planes (4× RV-6, or RV-4/6/7/8) fit, and 172 + RV-6 + RV-7 + Cub fits too, with 1 or 2 able to roll out alone.</div>
+ <div class="st warn"><b>Box 52×50:</b> 4× Super Cub or 4× Maule M-4 fit only 3; 2× C172 fit, 3× or 4× C172 fit only 2.</div>
+ <div class="st warn"><b>T-hangar (40 ft, 12 ft wing section):</b> fits one RV-class plane, or a glider trailer. A 172-class wing (about 5 ft chord, 10 ft behind the nose) doesn't fit inside a 12 ft deep wing section. A Cub or Maule M-4 fits only with a 0.5 ft gap. Check the 12 ft figure on the real unit.</div>
+ <div class="mut">Press Suggest layouts to re-check any mix you build. Four in the box works best with RVs; four high-wing 170/172/180-class planes does not.</div></div>
+ <div class="card"><h2>Hangar size</h2><div class="grid2" id="dims"></div></div>
+</div></main>
+<script type="module">
+const D2R=Math.PI/180, $=s=>document.querySelector(s);
+/* ---------- aircraft catalog (feet): span, length, tail height, fuselage width, chord, wing pos from nose, prop dia ---------- */
+const WZ={high:[6.0,7.0],hightail:[5.3,6.2],hi172:[6.3,7.5],low:[1.4,2.4],lowbig:[2.0,3.1],glider:[2.7,3.3]};
+const C=[
+['c170','Cessna 170','Cessna',36.0,25.0,6.6,3.6,5.0,.38,6.3,'hightail'],
+['c172','Cessna 172','Cessna',36.1,27.2,8.9,3.6,5.0,.38,6.2,'hi172'],
+['c180','Cessna 180','Cessna',36.0,25.7,7.0,3.7,5.2,.38,6.8,'hightail'],
+['c182','Cessna 182','Cessna',36.0,29.0,9.3,3.7,5.0,.38,6.5,'hi172'],
+['rv4','Van\'s RV-4','Van\'s',23.0,20.0,5.5,2.5,4.4,.36,5.8,'low'],
+['rv6','Van\'s RV-6','Van\'s',23.0,20.0,5.5,2.8,4.6,.36,5.8,'low'],
+['rv7','Van\'s RV-7','Van\'s',25.0,20.0,5.6,2.8,4.8,.36,5.8,'low'],
+['rv8','Van\'s RV-8','Van\'s',23.0,20.0,5.5,2.6,4.6,.36,5.8,'low'],
+['rv9','Van\'s RV-9','Van\'s',26.0,20.0,5.6,2.8,4.8,.36,5.8,'low'],
+['ask21','ASK-21 (2-seat glider)','Glider',55.8,27.4,5.9,2.4,3.4,.34,0,'glider'],
+['duo','Duo Discus (2-seat 20 m)','Glider',65.6,28.2,6.2,2.5,3.2,.34,0,'glider'],
+['g15','15 m single-seat glider','Glider',49.2,22.3,4.3,2.0,2.7,.33,0,'glider'],
+['g18','18 m single-seat glider','Glider',59.1,22.6,4.4,2.0,2.6,.33,0,'glider'],
+['tr1','Glider trailer (single-seat)','Trailer',6.8,26.0,7.0,0,0,0,0,'trailer'],
+['tr2','Glider trailer (2-seat / 20 m)','Trailer',7.5,30.0,7.8,0,0,0,0,'trailer'],
+['cub','Piper J-3 Cub','Taildragger',35.2,22.4,6.7,2.8,4.8,.38,6.0,'hightail'],
+['sc','Piper PA-18 Super Cub','Taildragger',35.3,22.5,6.8,2.8,4.8,.38,6.5,'hightail'],
+['cher','Piper Cherokee PA-28-140','Piper',30.0,23.8,7.3,3.3,4.8,.38,5.8,'low'],
+['arch','Piper Archer PA-28-181','Piper',35.5,24.0,7.3,3.3,5.0,.38,6.2,'low'],
+['cit','Citabria 7ECA','Taildragger',34.5,22.6,7.0,2.7,4.4,.38,6.0,'hightail'],
+['dec','Decathlon 8KCAB','Taildragger',32.0,22.6,7.7,2.7,4.4,.38,6.2,'hightail'],
+['husky','Aviat Husky A-1C','Taildragger',35.5,22.7,6.8,3.0,4.8,.38,6.8,'hightail'],
+['m4','Maule M-4-220C (N51207)','Maule',30.8,22.0,6.3,3.2,4.9,.38,6.8,'hightail'],
+['m7','Maule M-7-235','Maule',32.9,23.7,6.4,3.3,5.0,.38,7.0,'hightail'],
+['bo','Beech Bonanza A36','Beech',33.5,27.5,8.6,3.6,5.0,.38,6.5,'lowbig'],
+['moo','Mooney M20J','Mooney',36.1,24.7,8.4,3.3,4.6,.38,6.2,'lowbig']
+].map(a=>({id:a[0],name:a[1],grp:a[2],span:a[3],len:a[4],h:a[5],fw:a[6],ch:a[7],wp:a[8],prop:a[9],wz:WZ[a[10]]||[0,0],trailer:a[10]==='trailer',high:a[10]!=='low'&&a[10]!=='lowbig'&&a[10]!=='trailer'&&a[10]!=='glider',gl:a[10]==='glider'}));
+const T={};C.forEach(c=>T[c.id]=c);
+const short=n=>n.replace(/\(.*\)/,'').replace('Cessna ','C').replace("Van's ",'').replace('Piper ','').replace('Aviat ','').replace('Maule ','').replace('Beech ','').trim();
+/* ---------- state ---------- */
+const COL=['#b08d3e','#8a5a2b','#5f7f8a','#a65a46','#6d7d4a','#7a5c8a'];
+const defH={T:{W:40,D:30.708,Ds:12,Rw:20.125,doorH:12,wallH:11},B:{W:52,D:50,doorW:48,doorH:14,wallH:16}};
+const defF={T:{mode:'rent',price:210000,down:25,rate:7.75,term:20,taxPct:.8,ins:600,ground:1200,util:40,maintPct:1,rentIncome:0,rent:450,fee:1.5},
+            B:{mode:'buy',price:400000,down:25,rate:7.75,term:20,taxPct:.8,ins:1500,ground:3000,util:120,maintPct:1,rentIncome:0,rent:0,fee:1.5}};
+let S=null;
+function fresh(){const S={opt:'T',h:JSON.parse(JSON.stringify(defH)),f:JSON.parse(JSON.stringify(defF)),gap:1,owners:4,planes:[],sel:0,nid:1};
+ ['c172','rv6','sc','m4'].forEach(t=>addPlane(S,t));return S}
+function addPlane(S,type){const p={id:S.nid++,type,T:{x:0,y:0,h:90},B:{x:0,y:0,h:90}};
+ ['T','B'].forEach(o=>{const H=S.h[o],i=S.planes.length;p[o]={x:H.W*(0.2+0.2*(i%4)),y:H.D*(i%2?0.35:0.6),h:90}});S.planes.push(p);S.sel=S.planes.length-1}
+try{const r=JSON.parse(localStorage.getItem('hangar2')||'null');S=r&&r.planes&&r.h&&r.h.T&&r.h.T.Ds!=null&&r.h.T.Rw===20.125&&r.h.B.W===52?r:fresh()}catch(e){S=fresh()}
+const persist=()=>{try{localStorage.setItem('hangar2',JSON.stringify(S))}catch(e){}};
+const hg=()=>S.h[S.opt], pose=p=>p[S.opt], lab=i=>String.fromCharCode(65+i);
+/* ---------- geometry ---------- */
+function poly(o){const H=S.h[o];if(o==='T'){const a=(H.W-H.Rw)/2,b=a+H.Rw;return[[0,0],[H.W,0],[H.W,H.Ds],[b,H.Ds],[b,H.D],[a,H.D],[a,H.Ds],[0,H.Ds]]}return[[0,0],[H.W,0],[H.W,H.D],[0,H.D]]}
+function door(o){const H=S.h[o];return o==='T'?[0,H.W]:[(H.W-H.doorW)/2,(H.W+H.doorW)/2]}
+function partsLocal(t){
+ if(t.trailer)return[{u:0,v:0,hu:t.len/2,hv:t.span/2,z0:.6,z1:t.h,k:'trailer'}];
+ const L=t.len,P=[];const bt=t.gl?3.4:t.h*.8;
+ P.push({u:.125*L,v:0,hu:.375*L,hv:t.fw/2,z0:.5,z1:Math.max(bt,3),k:'body'});
+ P.push({u:-L/2+.125*L,v:0,hu:.125*L,hv:.35,z0:.5,z1:t.h,k:'fin'});
+ P.push({u:L/2-t.wp*L,v:0,hu:t.ch/2,hv:t.span/2,z0:t.wz[0],z1:t.wz[1],k:'wing'});
+ P.push({u:-L/2+.08*L,v:0,hu:1.3,hv:t.span*.17,z0:.28*t.h,z1:.28*t.h+.5,k:'stab'});
+ if(t.prop)P.push({u:L/2+.15,v:0,hu:.15,hv:t.prop/2,z0:Math.max(.8,3-t.prop/2),z1:3+t.prop/2,k:'prop'});
+ return P}
+function wparts(p,q){const t=T[p.type],c=Math.cos(q.h*D2R),s=Math.sin(q.h*D2R);
+ return partsLocal(t).map(a=>({x:q.x+a.u*c-a.v*s,y:q.y+a.u*s+a.v*c,c,s,hu:a.hu,hv:a.hv,z0:a.z0,z1:a.z1,k:a.k}))}
+function corners(a){const ux=a.c*a.hu,uy=a.s*a.hu,vx=-a.s*a.hv,vy=a.c*a.hv;return[[a.x+ux+vx,a.y+uy+vy],[a.x+ux-vx,a.y+uy-vy],[a.x-ux-vx,a.y-uy-vy],[a.x-ux+vx,a.y-uy+vy]]}
+function sep(a,b){const dx=b.x-a.x,dy=b.y-a.y;let m=-1e9;
+ for(const[ax,ay]of[[a.c,a.s],[-a.s,a.c],[b.c,b.s],[-b.s,b.c]]){const d=Math.abs(dx*ax+dy*ay),ra=a.hu*Math.abs(a.c*ax+a.s*ay)+a.hv*Math.abs(-a.s*ax+a.c*ay),rb=b.hu*Math.abs(b.c*ax+b.s*ay)+b.hv*Math.abs(-b.s*ax+b.c*ay);const g=d-ra-rb;if(g>m)m=g}return m}
+function inPoly(pg,x,y){let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const a=pg[i],b=pg[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function segd(pt,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(pt[0]-a[0]-t*dx,pt[1]-a[1]-t*dy)}
+function wd(pg,pt){let d=1e9;for(let i=1;i<pg.length;i++)d=Math.min(d,segd(pt,pg[i],pg[(i+1)%pg.length]));return inPoly(pg,pt[0],pt[1])||(pt[1]>=-.001&&pt[1]<=.001)?d:-d}
+function vtxIn(pg,a,m){for(const v of pg){if(v[1]===0)continue;const dx=v[0]-a.x,dy=v[1]-a.y;if(Math.abs(dx*a.c+dy*a.s)<a.hu+m&&Math.abs(-dx*a.s+dy*a.c)<a.hv+m)return true}return false}
+function edist(pg,pt,i){const a=pg[i],b=pg[(i+1)%pg.length],ex=b[0]-a[0],ey=b[1]-a[1];return((pt[0]-a[0])*-ey+(pt[1]-a[1])*ex)/Math.hypot(ex,ey)}
+function wallMin(pg,parts,m){let w=1e9;for(const a of parts){if(vtxIn(pg,a,m*.5))w=Math.min(w,-1);for(const c of corners(a)){if(c[1]<-.01)w=Math.min(w,c[1]);else w=Math.min(w,wd(pg,c)-m)}}return w}
+/* pair status: 0 ok, 1 tight, 2 collide; also over/under info */
+function pairStat(A,B,gap){let st=0,over=null;
+ for(const a of A)for(const b of B){const zs=Math.max(a.z0-b.z1,b.z0-a.z1),sp=sep(a,b);
+  if(sp>=gap&&zs<.5)continue;if(sp>=gap)continue;
+  if(zs>=.5){if(sp<0&&(over==null||zs<over.z))over={z:zs,a:a.k,b:b.k};continue}
+  if(sp<0&&zs<0)st=2;else if(st<2)st=1}
+ return{st,over}}
+/* ---------- analysis ---------- */
+function analyze(){
+ const o=S.opt,pg=poly(o),H=hg(),res={issues:[],bad:{},tight:{},acc:{},order:[],stuck:[]};
+ const W=S.planes.map(p=>wparts(p,pose(p)));
+ S.planes.forEach((p,i)=>{const t=T[p.type];const w=wallMin(pg,W[i],0);
+  if(w<-.05){res.bad[i]=1;res.issues.push(['bad',`${lab(i)} ${short(t.name)} is outside the hangar wall or door line`])}
+  else if(wallMin(pg,W[i],S.gap)<0){res.tight[i]=1;res.issues.push(['warn',`${lab(i)} ${short(t.name)} is within ${S.gap} ft of a wall`])}
+  if(t.h>H.doorH-.3){res.bad[i]=1;res.issues.push(['bad',`${lab(i)} ${short(t.name)} is ${t.h} ft tall; door is ${H.doorH} ft`])}});
+ for(let i=0;i<S.planes.length;i++)for(let j=i+1;j<S.planes.length;j++){const r=pairStat(W[i],W[j],S.gap),n=`${lab(i)} ${short(T[S.planes[i].type].name)} and ${lab(j)} ${short(T[S.planes[j].type].name)}`;
+  if(r.st===2){res.bad[i]=res.bad[j]=1;res.issues.push(['bad',`${n} collide`])}
+  else if(r.st===1){res.tight[i]=res.tight[j]=1;res.issues.push(['warn',`${n} are tighter than ${S.gap} ft`])}
+  else if(r.over)res.issues.push(['info',`${n}: ${r.over.a} sits over ${r.over.b} (${r.over.z.toFixed(1)} ft clearance)`])}
+ // access
+ let rem=S.planes.map((_,i)=>i);const ord=[];let guard=9;
+ const full={};S.planes.forEach((p,i)=>full[i]=sweep(i,S.planes.map((_,k)=>k).filter(k=>k!==i),W));
+ while(rem.length&&guard--){const free=rem.filter(i=>sweep(i,rem.filter(k=>k!==i),W).free);if(!free.length)break;ord.push(free);rem=rem.filter(i=>!free.includes(i))}
+ res.order=ord;res.stuck=rem;res.acc=full;return res}
+const STEP=1;
+function sweep(i,others,W,quick){const p=S.planes[i],q=pose(p),o=S.opt,pg=poly(o),[d0,d1]=door(o),t=T[p.type];
+ const dirs=[[q.h,'nose-first'],[q.h+180,'tail-first'],[270,'sideways on a dolly']];let best=null;
+ for(const[dg,name]of dirs){const dx=Math.cos(dg*D2R),dy=Math.sin(dg*D2R);if(dy>-.05&&name==='sideways on a dolly')continue;
+  if(name!=='sideways on a dolly'&&dy>-.2)continue; // must head toward the door
+  const bl=new Set();let wall=false;
+  for(let s=0;s<=170;s+=STEP){const nq={x:q.x+dx*s,y:q.y+dy*s,h:q.h};const parts=wparts(p,nq);let allOut=true;
+   for(const a of parts){const cs=corners(a);for(const c of cs){if(c[1]>-1)allOut=false;if(c[1]<0){if(c[0]<d0+.3||c[0]>d1-.3)wall=true}else if(wd(pg,c)<.3)wall=true}
+    if(vtxIn(pg,a,.3))wall=true;
+    for(const jx of[d0,d1])if(Math.abs((jx-a.x)*a.c+(0-a.y)*a.s)<a.hu+.3&&Math.abs(-(jx-a.x)*a.s+(0-a.y)*a.c)<a.hv+.3&&a.z0<9)wall=true}
+   for(const k of others){const kp=S.planes[k];if(!W[k])continue;for(const a of parts)for(const b of W[k]){if(Math.max(a.z0-b.z1,b.z0-a.z1)<.3&&sep(a,b)<.1)bl.add(k)}}
+   if(quick&&(wall||bl.size))break;if(allOut)break}
+  const free=!wall&&!bl.size;const r={dir:name,bl:[...bl],wall,free};
+  if(free)return{free:true,how:name,bl:[],wall:false,dolly:name.startsWith('side')};
+  if(!best||(!r.wall&&best.wall)||(r.wall===best.wall&&r.bl.length<best.bl.length))best=r}
+ return best?{free:false,how:best.dir,bl:best.bl,wall:best.wall}:{free:false,how:'',bl:[],wall:true}}
+/* ---------- suggested layouts ---------- */
+function validPose(i,q,placed,pg){const p=S.planes[i],t=T[p.type],H=hg();if(t.h>H.doorH-.3)return false;const w=wparts(p,q);if(wallMin(pg,w,S.gap)<0)return false;
+ for(const[k,wk]of placed)if(pairStat(w,wk,S.gap).st>0)return false;return w}
+const HOFF=[0,0,8,-8,15,-15,25,-25,35,-35,45,-45];
+function genLayouts(done){const o=S.opt,pg=poly(o),H=hg();const modes=[['Nose-in',[90]],['Tail-in',[270]],['Mixed',[90,270,0,180]]];const out=[];let mi=0;
+ const n=S.planes.length;
+ function runMode(){if(mi>=modes.length){done(out);return}const[name,bases]=modes[mi];const t0=performance.now();let best=null;
+  const step=()=>{const tEnd=performance.now()+40;
+   while(performance.now()<tEnd){
+    const idx=S.planes.map((_,i)=>i).sort((a,b)=>(T[S.planes[b].type].span*T[S.planes[b].type].len-T[S.planes[a].type].span*T[S.planes[a].type].len)*(0.6+Math.random()*.8));
+    const placed=new Map(),poses={};let miss=0;
+    for(const i of idx){let bp=null,bs=-1e9,bw=null;
+     for(let tr=0;tr<320;tr++){const base=bases[Math.floor(Math.random()*bases.length)];const q={x:Math.random()*H.W,y:Math.random()*H.D,h:base+(Math.random()<.45?0:HOFF[Math.floor(Math.random()*(name==='Mixed'?12:7))])};
+      const w=validPose(i,q,placed,pg);if(!w)continue;const sc=q.y+Math.random()*3-Math.abs(q.h-base)*.25;if(sc>bs){bs=sc;bp=q;bw=w}}
+     if(bp){placed.set(i,bw);poses[i]=bp}else miss++}
+    const fitN=n-miss;if(best&&fitN<best.fit)continue;
+    // quick access
+    let free=0;const Wm=S.planes.map((p,i)=>placed.get(i)||null);const save={};S.planes.forEach((p,i)=>{save[i]=p[o];if(poses[i])p[o]=poses[i]});
+    for(const i of Object.keys(poses))if(sweep(+i,[...placed.keys()].filter(k=>k!=i),Wm,true).free)free++;
+    S.planes.forEach((p,i)=>p[o]=save[i]);
+    const score=fitN*10000+free*1000+Math.random();if(!best||score>best.score)best={score,fit:fitN,free,poses:{...poses}}}
+   if(performance.now()-t0<900)setTimeout(step,0);else{if(best)out.push({name,...best});mi++;runMode()}};
+  step()}
+ runMode()}
+/* ---------- finance ---------- */
+const $f=v=>'$'+Math.round(v).toLocaleString();
+function fin(o,down,people){const F=S.f[o];const price=F.price;const dp=price*down/100,loan=price-dp,r=F.rate/1200,nn=F.term*12;
+ if(o==='T'&&F.mode==='rent'){return{loan:0,dp:0,pay:0,tax:0,rows:[['Hangar rent',F.rent]],total:F.rent,cash:0}}
+ const pay=r?loan*r/(1-Math.pow(1+r,-nn)):loan/nn;
+ const rows=[['Loan payment (P&I)',pay],['Property tax',price*F.taxPct/100/12],['Insurance',F.ins/12],['Airport ground lease / fees',F.ground/12],['Utilities',F.util],['Maintenance reserve',price*F.maintPct/100/12]];
+ if(o==='T'&&F.rentIncome)rows.push(['Rental income offset',-F.rentIncome]);
+ return{loan,dp,pay,rows,total:rows.reduce((a,b)=>a+b[1],0),cash:dp+price*F.fee/100}}
+function renderPF(){const o=S.opt,F=S.f[o],n=S.owners,base=fin(o,F.down),rent=o==='T'&&F.mode==='rent';
+ const inp=(k,l,st='1')=>`<label>${l}<input type="number" step="${st}" data-f="${k}" value="${F[k]}"></label>`;
+ let h=`<div class="mut">Option ${o==='T'?'A: T-hangar':'B: box hangar'} · numbers are placeholders, edit freely</div>`;
+ if(o==='T')h+=`<div class="row"><button class="b ${F.mode==='buy'?'on':''}" data-m="buy">Buy / finance</button><button class="b ${rent?'on':''}" data-m="rent">Just rent monthly</button></div>`;
+ if(!rent){h+=`<div class="grid2">${inp('price','Purchase price ($)','5000')}${inp('rate','Interest rate (%)','.125')}${inp('term','Term (years)')}${inp('taxPct','Property tax (% of price / yr)','.1')}${inp('ins','Insurance ($ / yr)','50')}${inp('ground','Ground lease + fees ($ / yr)','100')}${inp('util','Utilities ($ / mo)','10')}${inp('maintPct','Maintenance reserve (% / yr)','.1')}${inp('fee','Closing / loan fees (% of price)','.25')}${o==='T'?inp('rentIncome','Rental income offset ($ / mo)','25'):''}</div>
+  <div class="row mut">Down payment: ${[10,20,25,30,50].map(d=>`<button class="b ${F.down==d?'on':''}" data-d="${d}">${d}%</button>`).join('')}</div>
+  <div class="row"><input type="range" id="downr" min="5" max="100" step="1" value="${F.down}" style="flex:1"><b id="downl">${F.down}% down</b></div>
+  <div class="row mut">Rate presets: ${[6.5,7,7.5,8,8.5].map(d=>`<button class="b ${F.rate==d?'on':''}" data-r="${d}">${d}%</button>`).join('')}</div>
+  <div class="mut">Typical hangar / commercial loans right now: about 6.5–8.5%, 15–20 year terms, 20–25% down (aviation specialty lenders can run 8–11%). SBA 504 is near 6.7%. Get real quotes.</div>`}
+ else h+=`<div class="grid2">${inp('rent','Rent for the T-hangar ($ / mo)','25')}</div>`;
+ h+=`<div class="row" style="margin-top:8px"><label class="mut">Owners (1–6) <input type="range" id="own" min="1" max="6" value="${n}"> <b>${n}</b></label></div>`;
+ const cur=fin(o,F.down),ppl=m=>cur.total/m;
+ h+=`<div class="row"><div><div class="mut">Per owner / month</div><div class="big">${$f(ppl(n))}</div></div><div style="margin-left:18px"><div class="mut">Per owner / year</div><div class="big">${$f(ppl(n)*12)}</div></div>${rent?'':`<div style="margin-left:18px"><div class="mut">Cash up front each</div><div class="big">${$f(cur.cash/n)}</div></div>`}</div>`;
+ h+=`<table><tr><th>Monthly cost</th><th>Total</th><th>Per owner (${n})</th></tr>${cur.rows.map(r=>`<tr><td>${r[0]}</td><td>${$f(r[1])}</td><td>${$f(r[1]/n)}</td></tr>`).join('')}<tr class="hl"><td>Total monthly</td><td>${$f(cur.total)}</td><td>${$f(cur.total/n)}</td></tr><tr><td>Total yearly</td><td>${$f(cur.total*12)}</td><td>${$f(cur.total*12/n)}</td></tr>${rent?'':`<tr><td>Loan amount</td><td>${$f(cur.loan)}</td><td>${$f(cur.loan/n)}</td></tr>`}</table>`;
+ h+=`<h2 style="margin-top:12px">Monthly cost per owner, 1 to 6 owners</h2><table><tr><th>Owners</th>${[1,2,3,4,5,6].map(m=>`<th>${m}</th>`).join('')}</tr>${rent?'':''}<tr class="hl"><td>${rent?'Rent':F.down+'% down'}</td>${[1,2,3,4,5,6].map(m=>`<td>${$f(ppl(m))}</td>`).join('')}</tr></table>`;
+ if(!rent){h+=`<h2 style="margin-top:12px">Down payment comparison (monthly per owner)</h2><table><tr><th>Down</th>${[1,2,3,4,5,6].map(m=>`<th>${m}</th>`).join('')}<th>Cash each (4)</th></tr>${[10,20,25,30,50].map(d=>{const x=fin(o,d);return`<tr class="${d==F.down?'hl':''}"><td>${d}%</td>${[1,2,3,4,5,6].map(m=>`<td>${$f(x.total/m)}</td>`).join('')}<td>${$f(x.cash/4)}</td></tr>`}).join('')}</table>`;
+  h+=`<h2 style="margin-top:12px">Rate sensitivity at ${F.down}% down (4 owners)</h2><table><tr><th>Rate</th>${[6.5,7,7.5,8,8.5].map(r=>`<th>${r}%</th>`).join('')}</tr><tr><td>Per owner / mo</td>${[6.5,7,7.5,8,8.5].map(r=>{const keep=F.rate;F.rate=r;const x=fin(o,F.down);F.rate=keep;return`<td>${$f(x.total/4)}</td>`}).join('')}</tr></table>`}
+ $('#pf').innerHTML=h;
+ $('#pf').querySelectorAll('input[data-f]').forEach(e=>e.onchange=()=>{F[e.dataset.f]=+e.value;persist();renderPF()});
+ $('#pf').querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{F.down=+e.dataset.d;persist();renderPF()});
+ $('#pf').querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{F.rate=+e.dataset.r;persist();renderPF()});
+ $('#pf').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{F.mode=e.dataset.m;persist();renderPF()});
+ const dr=$('#downr');if(dr){dr.oninput=()=>{$('#downl').textContent=dr.value+'% down'};dr.onchange=()=>{F.down=+dr.value;persist();renderPF()}}
+ $('#own').oninput=e=>{S.owners=+e.target.value};$('#own').onchange=()=>{persist();renderPF()}}
+/* ---------- 2D canvas ---------- */
+const cv=$('#cv2'),g=cv.getContext('2d');let view={s:8,ox:0,oy:0},res=null,drag=null,ro=null;
+function fitView(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const H=hg(),x0=-10,x1=H.W+10,y0=-24,y1=H.D+8;const s=Math.min(r.width/(x1-x0),r.height/(y1-y0));view={s,ox:-x0*s+(r.width-(x1-x0)*s)/2,oy:y1*s+(r.height-(y1-y0)*s)/2,dpr}}
+const sx=x=>view.ox+x*view.s,sy=y=>view.oy-y*view.s;
+function pathPoly(pg){g.beginPath();pg.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1])));g.closePath()}
+function draw(){const r=cv.getBoundingClientRect();g.setTransform(view.dpr,0,0,view.dpr,0,0);g.clearRect(0,0,r.width,r.height);g.font='600 11px Montserrat';
+ const o=S.opt,pg=poly(o),H=hg(),[d0,d1]=door(o);
+ g.fillStyle='#e3d8c4';g.fillRect(0,sy(0),r.width,r.height);g.fillStyle='#d6c9b0';g.fillRect(0,sy(0),r.width,r.height-sy(0));
+ g.fillStyle='#8a7e6f';g.fillText('apron / outside',sx(-8),sy(-4));
+ pathPoly(pg);g.fillStyle='#f1e9d9';g.fill();
+ g.strokeStyle='rgba(138,90,43,.13)';g.lineWidth=1;for(let x=0;x<=H.W;x+=5){g.beginPath();g.moveTo(sx(x),sy(0));g.lineTo(sx(x),sy(H.D));g.stroke()}for(let y=0;y<=H.D;y+=5){g.beginPath();g.moveTo(sx(0),sy(y));g.lineTo(sx(H.W),sy(y));g.stroke()}
+ pathPoly(pg);g.strokeStyle='#5b4a3a';g.lineWidth=4;g.stroke();
+ g.strokeStyle='#b08d3e';g.lineWidth=6;g.beginPath();g.moveTo(sx(d0),sy(0));g.lineTo(sx(d1),sy(0));g.stroke();
+ g.fillStyle='#8a5a2b';g.fillText(`door ${(d1-d0).toFixed(0)} ft × ${H.doorH} ft high`,sx((d0+d1)/2)-45,sy(0)+16);
+ g.fillText(`${H.W} ft`,sx(H.W/2)-12,sy(H.D)-6);
+ const order=S.planes.map((p,i)=>i).sort((a,b)=>T[S.planes[a].type].wz[1]-T[S.planes[b].type].wz[1]);
+ for(const i of order)drawPlane(i);
+ const sp=S.planes[S.sel];if(sp){const q=pose(sp),t=T[sp.type],c=Math.cos(q.h*D2R),s=Math.sin(q.h*D2R),hx=q.x+c*(t.len/2+4.5),hy=q.y+s*(t.len/2+4.5);
+  g.strokeStyle='#8a5a2b';g.lineWidth=2;g.beginPath();g.moveTo(sx(q.x+c*t.len/2),sy(q.y+s*t.len/2));g.lineTo(sx(hx),sy(hy));g.stroke();g.beginPath();g.arc(sx(hx),sy(hy),9,0,7);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#8a5a2b';g.fillText('↻',sx(hx)-5,sy(hy)+4)}}
+function drawPlane(i){const p=S.planes[i],q=pose(p),t=T[p.type],bad=res&&res.bad[i],tight=res&&res.tight[i],col=bad?'#c0392b':tight?'#d98e04':COL[i%6];
+ g.save();g.translate(sx(q.x),sy(q.y));g.rotate(-q.h*D2R);const k=view.s;
+ g.fillStyle=col;g.strokeStyle='rgba(43,38,34,.7)';g.lineWidth=1.2;
+ if(t.trailer){g.globalAlpha=.8;g.fillRect(-t.len/2*k,-t.span/2*k,t.len*k,t.span*k);g.strokeRect(-t.len/2*k,-t.span/2*k,t.len*k,t.span*k);g.restore();label(i,q);return}
+ const L=t.len;const wu=(L/2-t.wp*L);
+ g.globalAlpha=t.wz[0]>4?.72:.9;g.beginPath();g.rect((wu-t.ch/2)*k,-t.span/2*k,t.ch*k,t.span*k);g.fill();g.stroke();g.globalAlpha=1;
+ const sw=t.span*.17;g.globalAlpha=.9;g.beginPath();g.rect((-L/2+.08*L-1.3)*k,-sw*k,2.6*k,2*sw*k);g.fill();g.stroke();g.globalAlpha=1;
+ g.beginPath();g.moveTo(L/2*k,0);g.quadraticCurveTo(L/2*k,-t.fw/2*k,(L/2-L*.15)*k,-t.fw/2*k);g.lineTo((-L/2+.25*L)*k,-t.fw/2*k);g.lineTo(-L/2*k,-.3*k);g.lineTo(-L/2*k,.3*k);g.lineTo((-L/2+.25*L)*k,t.fw/2*k);g.lineTo((L/2-L*.15)*k,t.fw/2*k);g.quadraticCurveTo(L/2*k,t.fw/2*k,L/2*k,0);g.fill();g.stroke();
+ if(t.prop){g.strokeStyle='rgba(43,38,34,.5)';g.lineWidth=2;g.beginPath();g.moveTo((L/2+.2)*k,-t.prop/2*k);g.lineTo((L/2+.2)*k,t.prop/2*k);g.stroke()}
+ g.restore();label(i,q)}
+function label(i,q){const p=S.planes[i];g.fillStyle='#fff';g.strokeStyle='#2b2622';g.lineWidth=3;g.font='700 12px Montserrat';const s=lab(i);g.strokeText(s,sx(q.x)-4,sy(q.y)+4);g.fillText(s,sx(q.x)-4,sy(q.y)+4);if(i===S.sel){g.strokeStyle='#2b2622';g.lineWidth=1.5;g.setLineDash([4,3]);const t=T[p.type];g.beginPath();g.arc(sx(q.x),sy(q.y),Math.max(t.len,t.span)/2*view.s*.55,0,7);g.stroke();g.setLineDash([])}}
+function toW(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.ox)/view.s,(view.oy-(e.clientY-r.top))/view.s]}
+function hit(x,y){for(let k=S.planes.length-1;k>=0;k--){const i=(S.sel+1+k)%S.planes.length;const p=S.planes[i];for(const a of wparts(p,pose(p))){const dx=x-a.x,dy=y-a.y;if(Math.abs(dx*a.c+dy*a.s)<=a.hu+.8&&Math.abs(-dx*a.s+dy*a.c)<=a.hv+.8)return i}}return -1}
+cv.onpointerdown=e=>{const[x,y]=toW(e);const sp=S.planes[S.sel];
+ if(sp){const q=pose(sp),t=T[sp.type],c=Math.cos(q.h*D2R),s=Math.sin(q.h*D2R),hx=q.x+c*(t.len/2+4.5),hy=q.y+s*(t.len/2+4.5);if(Math.hypot(x-hx,y-hy)*view.s<16){drag={rot:1};cv.setPointerCapture(e.pointerId);return}}
+ const i=hit(x,y);if(i<0)return;S.sel=i;const q=pose(S.planes[i]);drag={mv:1,dx:x-q.x,dy:y-q.y};cv.setPointerCapture(e.pointerId);quick();renderSel()};
+cv.onpointermove=e=>{if(!drag)return;const[x,y]=toW(e),q=pose(S.planes[S.sel]);
+ if(drag.rot){let a=Math.atan2(y-q.y,x-q.x)/D2R;if($('#snapr')&&$('#snapr').checked)a=Math.round(a/5)*5;q.h=((a%360)+360)%360}
+ else{q.x=x-drag.dx;q.y=y-drag.dy;if($('#snapg')&&$('#snapg').checked){q.x=Math.round(q.x*2)/2;q.y=Math.round(q.y*2)/2}}
+ quick()};
+cv.onpointerup=()=>{if(drag){drag=null;persist();full()}};
+let ft=0;function quick(){res=analyzeQuick();draw();sync3d()}
+function analyzeQuick(){const r=res||{acc:{},order:[],stuck:[]},n=analyze0();return{...n,acc:r.acc,order:r.order,stuck:r.stuck,issues:n.issues}}
+function analyze0(){const o=S.opt,pg=poly(o),H=hg(),res={issues:[],bad:{},tight:{}};const W=S.planes.map(p=>wparts(p,pose(p)));
+ S.planes.forEach((p,i)=>{const t=T[p.type];if(wallMin(pg,W[i],0)<-.05||t.h>H.doorH-.3)res.bad[i]=1;else if(wallMin(pg,W[i],S.gap)<0)res.tight[i]=1});
+ for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const r=pairStat(W[i],W[j],S.gap);if(r.st===2)res.bad[i]=res.bad[j]=1;else if(r.st===1)res.tight[i]=res.tight[j]=1}return res}
+function full(){clearTimeout(ft);ft=setTimeout(()=>{res=analyze();draw();sync3d();renderStat()},60)}
+/* ---------- panels ---------- */
+function opts(sel){const grp={};C.forEach(c=>(grp[c.grp]=grp[c.grp]||[]).push(c));return Object.entries(grp).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.name}</option>`).join('')}</optgroup>`).join('')}
+function renderChips(){$('#chips').innerHTML=S.planes.map((p,i)=>`<span class="chip ${i===S.sel?'sel':''}" data-i="${i}" style="${i===S.sel?'':'border-color:'+COL[i%6]}"><b>${lab(i)}</b> ${short(T[p.type].name)}</span>`).join('')||'<span class="mut">No planes yet</span>';
+ $('#chips').querySelectorAll('.chip').forEach(e=>e.onclick=()=>{S.sel=+e.dataset.i;renderChips();renderSel();draw()})}
+function renderSel(){const p=S.planes[S.sel];if(!p){$('#selp').innerHTML='';return}const t=T[p.type],q=pose(p);
+ $('#selp').innerHTML=`<div class="row"><b>${lab(S.sel)}</b><button class="b" id="prev">◀</button><select id="mdl">${opts(p.type)}</select><button class="b" id="next">▶</button></div>
+ <div class="mut">${t.trailer?'Trailer':'Span'} ${t.span} ft · length ${t.len} ft · tail ${t.h} ft${t.high?' · high wing':t.gl?' · glider':t.trailer?'':' · low wing'}</div>
+ <div class="row"><button class="b" data-r="-15">−15°</button><button class="b" data-r="-1">−1°</button><button class="b" data-r="1">+1°</button><button class="b" data-r="15">+15°</button><button class="b" data-r="180">Flip</button>
+ <label class="mut">Heading <input type="number" id="hd" value="${Math.round(q.h)}" style="width:70px">°</label></div>
+ <div class="row"><button class="b" id="nin">Nose-in</button><button class="b" id="tin">Tail-in (nose to door)</button><button class="b" id="dup">Duplicate</button><button class="b" id="del">Remove</button></div>
+ <div class="row mut"><label><input type="checkbox" id="snapg" checked> snap to 6 in</label><label><input type="checkbox" id="snapr"> snap rotation 5°</label></div>`;
+ const setT=id=>{p.type=id;persist();renderChips();renderSel();full()};
+ $('#mdl').onchange=e=>setT(e.target.value);
+ const ix=()=>C.findIndex(c=>c.id===p.type);$('#prev').onclick=()=>setT(C[(ix()+C.length-1)%C.length].id);$('#next').onclick=()=>setT(C[(ix()+1)%C.length].id);
+ $('#selp').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{q.h=((q.h+ +b.dataset.r)%360+360)%360;persist();renderSel();full();quick()});
+ $('#hd').onchange=e=>{q.h=((+e.target.value%360)+360)%360;persist();full();quick()};
+ $('#nin').onclick=()=>{q.h=90;persist();renderSel();full();quick()};$('#tin').onclick=()=>{q.h=270;persist();renderSel();full();quick()};
+ $('#dup').onclick=()=>{if(S.planes.length>=8)return;addPlane(S,p.type);renderAll()};
+ $('#del').onclick=()=>{S.planes.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);persist();renderAll()}}
+function renderStat(){if(!res||!res.order)return;const n=S.planes.length;let h='';
+ const bad=Object.keys(res.bad).length;h+=`<div class="st ${bad?'bad':''}"><b>${n} plane${n==1?'':'s'}</b> · ${bad?bad+' with a collision or outside the walls':'all inside the walls, no collisions'}</div>`;
+ res.issues.forEach(([k,t])=>h+=`<div class="st ${k}">${t}</div>`);
+ S.planes.forEach((p,i)=>{const a=res.acc[i];if(!a)return;const nm=`${lab(i)} ${short(T[p.type].name)}`;
+  if(a.free)h+=`<div class="st ${a.dolly?'warn':''}">${nm}: ${a.dolly?'gets out only sideways on a dolly or tug (straight to the door)':'rolls out '+a.how+', nobody else moves'}</div>`;
+  else if(a.wall&&!a.bl.length)h+=`<div class="st bad">${nm}: can't get out the door even with the hangar empty (wing or tail hits the door or wall)</div>`;
+  else h+=`<div class="st warn">${nm}: ${a.bl.map(k=>lab(k)).join(' + ')||'?'} must move first${a.wall?' (and it clips the door)':''}</div>`});
+ if(res.order.length){h+=`<div class="st info"><b>Exit order</b> (first out → last): ${res.order.map(g=>g.map(lab).join('/')).join(' → ')}${res.stuck.length?` · stuck: ${res.stuck.map(lab).join(', ')} (can't leave without help)`:''}</div>
+  <div class="st info">Bringing them in again is the reverse order. Letters in the same step can leave in any order.</div>`}
+ else if(n)h+=`<div class="st bad">No plane can roll out on its own with the layout as it is.</div>`;
+ $('#stat').innerHTML=h}
+function renderDims(){const o=S.opt,H=hg(),F=o==='T'?[['W','Door / front width (ft)'],['D','Depth (ft)'],['Ds','Wing section depth, full width (ft)'],['Rw','Tail section width (ft)'],['doorH','Door height (ft)'],['wallH','Wall height (ft, 3D view)']]:[['W','Width (ft)'],['D','Depth (ft)'],['doorW','Door width (ft)'],['doorH','Door height (ft)'],['wallH','Wall height (ft, 3D view)']];
+ $('#dims').innerHTML=F.map(([k,l])=>`<label>${l}<input type="number" data-k="${k}" value="${H[k]}" step=".5"></label>`).join('')+`<div class="mut" style="grid-column:1/3">${o==='T'?'T-hangar: true T shape, 40 ft wide wing section 12 ft deep, narrower tail section back to 30.7 ft. Door height is a placeholder.':'Box hangar: 52 × 50 ft (from the Blue Sky HOA sign photo). Door width and height are placeholders.'} Door is the gold line at the bottom.</div>`;
+ $('#dims').querySelectorAll('input').forEach(e=>e.onchange=()=>{H[e.dataset.k]=+e.value;persist();fitView();full();draw();build3d()})}
+function renderAll(){persist();document.querySelectorAll('#optseg button').forEach(b=>b.classList.toggle('on',b.dataset.o===S.opt));$('#gap').value=S.gap;renderChips();renderSel();renderDims();renderPF();fitView();res=analyze();draw();renderStat();build3d();$('#lay').innerHTML='';$('#laymsg').textContent=''}
+/* ---------- controls ---------- */
+document.querySelectorAll('#optseg button').forEach(b=>b.onclick=()=>{S.opt=b.dataset.o;renderAll()});
+$('#pick').innerHTML=opts('c172');$('#add').onclick=()=>{if(S.planes.length>=8)return;addPlane(S,$('#pick').value);renderAll()};
+$('#gap').onchange=e=>{S.gap=+e.target.value;persist();full()};
+$('#copy').onclick=()=>{const j=JSON.stringify({opt:S.opt,planes:S.planes.map(p=>({type:p.type,pose:p[S.opt]}))});navigator.clipboard&&navigator.clipboard.writeText(j);$('#laymsg').textContent='Layout copied.'};
+$('#save').onclick=()=>{localStorage.setItem('hangar2-saved',JSON.stringify(S));$('#laymsg').textContent='Saved on this device.'};
+$('#load').onclick=()=>{try{const r=JSON.parse(localStorage.getItem('hangar2-saved'));if(r&&r.planes){S=r;renderAll();$('#laymsg').textContent='Loaded.'}else $('#laymsg').textContent='Nothing saved yet.'}catch(e){$('#laymsg').textContent='Nothing saved yet.'}};
+$('#reset').onclick=()=>{S=fresh();renderAll()};
+let layouts=[];
+$('#sug').onclick=()=>{if(!S.planes.length)return;$('#laymsg').textContent='Working out layouts…';$('#lay').innerHTML='';genLayouts(out=>{layouts=out.sort((a,b)=>b.score-a.score);
+ $('#lay').innerHTML=layouts.map((l,i)=>`<button class="b pri" data-l="${i}">${l.name}: ${l.fit}/${S.planes.length} fit, ${l.free} roll out alone</button>`).join('');
+ $('#laymsg').textContent=layouts.length&&layouts[0].fit<S.planes.length?`Best I found fits ${layouts[0].fit} of ${S.planes.length}. The rest are parked outside, red. Try fewer or smaller planes, or the box hangar.`:'Tap one to apply it, then drag to tweak. Press Suggest again for new variations.';
+ $('#lay').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=layouts[+b.dataset.l],H=hg();let k=0;S.planes.forEach((p,i)=>{if(l.poses[i])p[S.opt]={...l.poses[i]};else p[S.opt]={x:4+(k++)*14,y:-14,h:270}});persist();res=analyze();draw();renderStat();renderSel();sync3d()});
+ if(layouts.length)$('#lay').querySelector('[data-l]').click()})};
+const mq=matchMedia('(max-width:900px)');function tabs(v){$('#cv2').style.display=v==='2'?'block':'none';$('#v3').style.display=v==='3'?'block':'none';$('#t2').classList.toggle('on',v==='2');$('#t3').classList.toggle('on',v==='3');setTimeout(resize3,50)}
+$('#t2').onclick=()=>tabs('2');$('#t3').onclick=()=>tabs('3');
+function layoutMode(){if(mq.matches)tabs('2');else{$('#cv2').style.display='block';$('#v3').style.display='block'};fitView();draw()}
+mq.onchange=layoutMode;addEventListener('resize',()=>{fitView();draw();resize3()});
+/* ---------- 3D (optional; page works without it) ---------- */
+let TH=null,sc,cam,rend,ctl,grp3;
+async function init3d(){try{const TH0=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');const{OrbitControls}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+ TH=TH0;sc=new TH.Scene();sc.background=new TH.Color(0xefe7d8);cam=new TH.PerspectiveCamera(45,1,.5,600);rend=new TH.WebGLRenderer({antialias:true});$('#v3').appendChild(rend.domElement);
+ sc.add(new TH.HemisphereLight(0xffffff,0xc9b99c,1.1));const d=new TH.DirectionalLight(0xffffff,1.1);d.position.set(30,60,40);sc.add(d);
+ ctl=new OrbitControls(cam,rend.domElement);ctl.enableDamping=true;grp3=new TH.Group();sc.add(grp3);build3d();resize3();(function loop(){requestAnimationFrame(loop);ctl.update();rend.render(sc,cam)})();window.__ready3=true}catch(e){$('#v3').innerHTML='<div class="mut" style="padding:20px">3D view needs a connection to load. The top view works without it.</div>';console.error('3d',e&&e.message);window.__ready3=false}}
+function resize3(){if(!rend)return;const e=$('#v3');rend.setSize(e.clientWidth,e.clientHeight);cam.aspect=e.clientWidth/e.clientHeight;cam.updateProjectionMatrix()}
+// 3D coords: x -> x, y(hangar depth) -> -z, up -> y
+function build3d(){if(!TH)return;build3d0();const H=hg();cam.position.set(H.W/2+H.W*.7,H.D*.9,H.D*.2-30);ctl.target.set(H.W/2,2,-H.D/2);ctl.update()}
+function build3d0(){if(!TH)return;while(grp3.children.length)grp3.remove(grp3.children[0]);const o=S.opt,pg=poly(o),H=hg(),[d0,d1]=door(o);
+ const sh=new TH.Shape();pg.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const fl=new TH.Mesh(new TH.ShapeGeometry(sh),new TH.MeshStandardMaterial({color:0xe3d6bd}));fl.rotation.x=-Math.PI/2;grp3.add(fl);
+ const ap=new TH.Mesh(new TH.PlaneGeometry(200,60),new TH.MeshStandardMaterial({color:0xcfc2a8}));ap.rotation.x=-Math.PI/2;ap.position.set(H.W/2,-.05,30);grp3.add(ap);
+ const wm=new TH.MeshStandardMaterial({color:0x8a7a68,transparent:true,opacity:.35,side:TH.DoubleSide});
+ for(let i=1;i<pg.length;i++){const a=pg[i],b=pg[(i+1)%pg.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);const w=new TH.Mesh(new TH.BoxGeometry(len,H.wallH,.4),wm);w.position.set((a[0]+b[0])/2,H.wallH/2,-(a[1]+b[1])/2);w.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);grp3.add(w)}
+ // front wall pieces either side of the door (box)
+ if(o==='B'){[[0,d0],[d1,H.W]].forEach(([a,b])=>{if(b-a>.1){const w=new TH.Mesh(new TH.BoxGeometry(b-a,H.wallH,.4),wm);w.position.set((a+b)/2,H.wallH/2,0);grp3.add(w)}})}
+ const lintel=new TH.Mesh(new TH.BoxGeometry(d1-d0,H.wallH-H.doorH,.5),new TH.MeshStandardMaterial({color:0xb08d3e}));lintel.position.set((d0+d1)/2,(H.wallH+H.doorH)/2,0);grp3.add(lintel);
+ S.planes.forEach((p,i)=>grp3.add(mesh3(p,i)));
+}
+function mesh3(p,i){const t=T[p.type],q=pose(p),col=new TH.Color(res&&res.bad[i]?'#c0392b':COL[i%6]),g3=new TH.Group();const m=new TH.MeshStandardMaterial({color:col,roughness:.6});
+ // local frame: +x = nose
+ const box=(a,mat=m)=>{const b=new TH.Mesh(new TH.BoxGeometry(a.hu*2,a.z1-a.z0,a.hv*2),mat);b.position.set(a.u,(a.z0+a.z1)/2,-a.v);return b};
+ partsLocal(t).forEach(a=>{if(a.k==='body'&&!t.trailer){const r=t.fw/2,len=a.hu*2,cap=new TH.Mesh(new TH.CapsuleGeometry(r,Math.max(.1,len-2*r),4,10),m);cap.rotation.z=Math.PI/2;cap.position.set(a.u,(a.z0+a.z1)/2,0);cap.scale.set(1,(a.z1-a.z0)/(2*r),1);g3.add(cap)}
+  else if(a.k==='prop'){const d=new TH.Mesh(new TH.CylinderGeometry(a.hv,a.hv,.1,20),new TH.MeshStandardMaterial({color:0x333333,transparent:true,opacity:.25}));d.rotation.z=Math.PI/2;d.position.set(a.u,(a.z0+a.z1)/2,0);g3.add(d)}
+  else g3.add(box(a))});
+ g3.rotation.y=q.h*D2R;g3.position.set(q.x,0,-q.y);return g3}
+let r3=0;function sync3d(){if(r3)return;r3=requestAnimationFrame(()=>{r3=0;if(TH){const ct=cam.position.clone(),tg=ctl.target.clone();build3d0();cam.position.copy(ct);ctl.target.copy(tg);ctl.update()}})}
+let t3=0;const _s3=sync3d;
+/* ---------- boot ---------- */
+const firstRun=!localStorage.getItem('hangar2');if(firstRun){S.opt='B';S.planes=[];S.nid=1;['c172','rv6','rv7','sc'].forEach(t=>addPlane(S,t));S.sel=0}
+renderAll();layoutMode();if(firstRun)genLayouts(out=>{out.sort((a,b)=>b.score-a.score);const l=out[0];if(l){S.planes.forEach((p,i)=>{if(l.poses[i])p.B={...l.poses[i]}});persist();res=analyze();draw();renderStat();sync3d()}});
+init3d().then(()=>{layoutMode();resize3()});
+window.__ready=true;window.__S=()=>S;window.__api={analyze,gen:genLayouts,S:()=>S,renderAll};
+</script></body></html>
