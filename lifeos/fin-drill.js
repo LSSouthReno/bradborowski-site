@@ -28,7 +28,7 @@
     +'#finDrill .fdr-cat .bar{flex:0 0 26%;height:6px;border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden} #finDrill .fdr-cat .bar i{display:block;height:100%;background:var(--gold,var(--emerald))}'
     +'#finDrill .fdr-gap{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid var(--card-border);background:rgba(176,122,63,.08);border-radius:8px;margin-top:6px} #finDrill .fdr-gap b{font-size:14.5px} #finDrill .fdr-gap small{display:block;color:var(--text-dim);font-size:12.5px;margin-top:2px} #finDrill .fdr-gap .a{margin-left:auto;font-weight:700;flex:none}'
     +'#finDrill .fdr-tot{display:flex;justify-content:space-between;padding:14px 4px;font-weight:700;font-size:15px;border-top:2px solid var(--card-border);margin-top:4px}'
-    +'#finDrill .fh-r1{cursor:pointer} #finDrill .fh-ed{padding:8px 4px 14px;max-width:100%;overflow:hidden} #finDrill .fh-ed .fh-grid label{display:block;min-width:0} #finDrill .fh-ed .fh-grid .fh-in{display:block;width:100%;box-sizing:border-box} #finDrill .fh-split{display:flex;flex-wrap:wrap;gap:6px;align-items:center} #finDrill .fh-split select{max-width:100%}'
+    +'#finDrill .fh-r1{cursor:pointer} #finDrill .fh-ed{padding:8px 4px 14px;max-width:100%;overflow:hidden} #finDrill .fh-ed .fh-grid label{display:block;min-width:0} #finDrill .fh-ed .fh-grid .fh-in{display:block;width:100%;box-sizing:border-box} #finDrill .fh-split{display:flex;flex-wrap:wrap;gap:6px;align-items:center} #finDrill .fh-split select{max-width:100%} #finDrill .fh-split .fh-sm{width:120px}'
     +'@media (max-width:520px){ #finDrill .fdr-cat .bar{display:none} #finDrill .fh-ed .fh-grid{grid-template-columns:1fr} #finDrill .fh-act{flex-direction:column;align-items:stretch} }';
   document.head.appendChild(st);
 
@@ -117,7 +117,7 @@
     b.list.forEach(function(t){ if(t.date!==curD){ flush(); curD=t.date; } ds+=signed(t,b.inc); buf+=txRow(t,b.inc); }); flush();
     h+=out||'<div class="empty">No transactions Atlas can see for this in '+fMon(n.month)+'.</div>';
     if(Math.abs(b.gap)>=0.01){ var hb=(FIN.d.hiddenBanks||[]).join(', ');
-      h+='<div class="fdr-gap"><span><b>Not shared with Atlas by Monarch</b><small>'+(hb?esc(hb)+' is':'One bank is')+' linked to Monarch through Finicity, and Monarch keeps those transactions out of what it shares, but still counts them in this total. Reconnect '+(hb?esc(hb):'that bank')+' in Monarch (Settings, Institutions) to see each one here.</small></span><span class="a">'+fm(b.gap,1)+'</span></div>'; }
+      h+='<div class="fdr-gap"><span><b>Counted by Monarch, not shared with Atlas</b><small>Monarch includes this in the total but leaves the transactions out of what it shares'+(hb?' (it says it leaves out '+esc(hb)+', which it connects through Finicity)':'')+'. Moving that bank to another connection in Monarch\u2019s settings would list each one here.</small></span><span class="a">'+fm(b.gap,1)+'</span></div>'; }
     h+='<div class="fdr-tot"><span>Total</span><span>'+fm(b.sum+b.gap,1)+'</span></div>';
     var y=el.scrollTop; el.innerHTML='<div class="fdr-in">'+h+'</div>'; el.scrollTop=y;
   }
