@@ -17,6 +17,7 @@ function eff(id,w){ var M=meta(id); if(M.assist) return Math.max(0,wlBW()-(+w||0
 function rnd(id,w,down){ var M=meta(id), st=M.pair?(w<=25?2.5:5):5, f=down?Math.floor:Math.round; return Math.max(0,f(w/st)*st); }
 function label(n){ return String(n||'').replace(/\s*\([^)]*\)/g,'').replace(/\s*\d+\s*×\s*\d+(?:\/side)?\s*$/,'').replace(/\s+/g,' ').trim(); }
 function keyOf(n){ return wlNk(n); }
+function js(v){ return esc(String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); }   // safe inside onclick='...' in a double-quoted attribute
 
 /* ---- profile: every lift's sessions, estimated 1RM, PRs ---- */
 var PC=null, PT=0, BUSY=false;
@@ -63,10 +64,10 @@ window.wlSuggest=function(x){
   var cap=p.rm*pctFor(tgt), work=p.rm*pctFor(tgt+1), w, why;   // leave about one rep in the tank
   if(M.assist){
     var target=work*(Z==='red'?0.9:1), aw=rnd(x.id,Math.max(0,wlBW()-target));
-    if(o&&o.w!=null&&o.p&&!o.p.fake){ aw=Math.max(o.w,rnd(x.id,Math.max(0,wlBW()-cap))); why=o.why; } else why='From your 1RM: '+aw+' lb of help for '+tgt+' reps.';
+    if(o&&o.w!=null&&o.p&&!o.p.fake){ aw=p.src==='you'?Math.max(o.w,rnd(x.id,Math.max(0,wlBW()-cap))):o.w; why=o.why; } else why='From your 1RM: '+aw+' lb of help for '+tgt+' reps.';
     return {w:aw,why:why+' · 1RM '+p.rm+' (body weight less help)',p:o?o.p:fake(x,aw),rm:p.rm,pct:Math.round(100*target/p.rm)};
   }
-  if(o&&o.w>0){ w=o.w; why=o.why; if(w>cap*1.05){ w=rnd(x.id,cap*1.05,true); why='Capped near your '+tgt+'-rep max from your 1RM.'; } }
+  if(o&&o.w>0){ w=o.w; why=o.why; if(p.src==='you'&&w>cap*1.05){ /* logged sets beat the formula (275×5 every rep → 285 next); the cap only reins in a lower hand-set 1RM */ w=rnd(x.id,cap*1.05,true); why='Capped near your '+tgt+'-rep max from your 1RM.'; } }
   else { w=work; if(Z==='yellow') w*=0.97; if(Z==='red') w*=0.9; w=rnd(x.id,w); why=(Z==='red'?'Low recovery: 10% lighter. ':Z==='yellow'?'Yellow recovery: a touch lighter. ':'')+Math.round(100*pctFor(tgt+1))+'% of your 1RM for '+tgt+' reps.'; }
   return {w:w,why:why,p:o?o.p:fake(x,w),rm:p.rm,pct:Math.round(100*w/p.rm),per:M.pair?' each':''};
 };
@@ -75,7 +76,7 @@ function fake(x,w){ var n=x.sets||3, a=[]; for(var i=0;i<n;i++) a.push({r:wlTarg
 /* ---- coach line on an open item: Whoop-style big recommended number ---- */
 window.wlCoach=function(x){
   var S=wlSuggest(x), p=profile()[keyOf(x.n)];
-  var rmBtn='<button type="button" class="ebtn ws-chip" onclick="wsEdit(\''+esc(keyOf(x.n)).replace(/'/g,'&#39;')+'\',\''+esc(label(x.n)).replace(/'/g,'&#39;')+'\',\''+x.id+'\')">1RM '+(p&&p.rm?p.rm+' lb'+(p.src==='you'?' (yours)':''):'set it')+' ✎</button>';
+  var rmBtn='<button type="button" class="ebtn ws-chip" onclick="wsEdit(\''+js(keyOf(x.n))+'\',\''+js(label(x.n))+'\',\''+x.id+'\')">1RM '+(p&&p.rm?p.rm+' lb'+(p.src==='you'?' (yours)':''):'set it')+' ✎</button>';
   if(!S) return '<div class="ws-coach"><div class="foot" style="margin:0">First time logging this one: set your weights below, then tap Set done.</div><div style="margin-top:6px">'+rmBtn+'</div></div>';
   var last=S.p&&!S.p.fake&&S.p.date?'<div class="ws-last">Last time ('+wlShortDay(S.p.date)+'): '+esc(wlFmt(S.p.sets))+'</div>':'';
   var big=S.w?'<span class="ws-big">'+S.w+'</span><span class="ws-unit">lb'+(S.per||'')+(meta(x.id).assist?' help':'')+'</span>':(S.reps?'<span class="ws-big">'+S.reps+'</span><span class="ws-unit">reps</span>':'<span class="ws-unit">match last time</span>');
@@ -90,13 +91,13 @@ window.wsEdit=function(k,name,id){
   var p=profile()[k], cur=p&&p.rm?p.rm:'', v=prompt((name||'Lift')+' 1RM in lb'+(meta(id).pair?' (per dumbbell)':'')+(meta(id).assist?' (body weight minus help)':'')+'. Leave blank to go back to the estimate from your sets.',cur);
   if(v===null) return; v=parseFloat(v);
   if(v>0) WS_MAN[k]={rm:v,at:Date.now(),name:name,pair:!!meta(id).pair,assist:!!meta(id).assist}; else delete WS_MAN[k];
-  try{ localStorage.setItem('lifeos_onerm',JSON.stringify(WS_MAN)); }catch(e){}
-  foodCall({action:'rmsave',manual:WS_MAN}).then(function(r){ if(r.manual) WS_MAN=r.manual; }).catch(function(){ toast('1RM saved on this device; it will sync when online.'); });
+  PC=null; try{ localStorage.setItem('lifeos_onerm',JSON.stringify(WS_MAN)); }catch(e){}
+  foodCall({action:'rmsave',manual:WS_MAN}).then(function(r){ if(r.manual){ WS_MAN=r.manual; PC=null; } }).catch(function(){ toast('1RM saved on this device; it will sync when online.'); });
   wkRefresh(true);
 };
 var origLoad=wlLoad;
 window.wlLoad=function(force){ origLoad(force); if(force||Date.now()-WS_RM_LOADED>5*60000){ WS_RM_LOADED=Date.now();
-  foodCall({action:'rm'}).then(function(r){ if(r.manual){ WS_MAN=r.manual; try{ localStorage.setItem('lifeos_onerm',JSON.stringify(WS_MAN)); }catch(e){} wkRefresh(true); } }).catch(function(){ WS_RM_LOADED=0; }); } };
+  foodCall({action:'rm'}).then(function(r){ if(r.manual){ WS_MAN=r.manual; PC=null; try{ localStorage.setItem('lifeos_onerm',JSON.stringify(WS_MAN)); }catch(e){} wkRefresh(true); } }).catch(function(){ WS_RM_LOADED=0; }); } };
 
 /* ---- PR celebration ---- */
 function prKey(){ return 'lifeos_pr_seen_'+ymd(); }
@@ -150,10 +151,10 @@ function progressHtml(){
     var old=p.ses.filter(function(s){return s.e&&s.d<m30;}).pop(), d30=old&&p.rm?p.rm-old.e:null;
     var big=p.kind==='w'&&p.rm?'<span class="ws-big2">'+p.rm+'</span><span class="ws-unit">lb'+(p.pair?' each':'')+'</span>':'<span class="ws-big2">'+p.bestReps+'</span><span class="ws-unit">reps best</span>';
     var hist=open?'<div class="ws-hist">'+p.ses.slice().reverse().map(function(s){ return '<div class="ws-hrow"><span>'+wlShortDay(s.d)+'</span><span>'+esc(wlFmt(s.sets))+'</span><span class="mono">'+(s.e?'1RM '+s.e:'')+(s.pr?' 🏆':'')+'</span></div>'; }).join('')+'</div>':'';
-    return '<div class="ws-lift"><div class="ws-lrow" onclick="wsOpen(\''+k.replace(/'/g,"\\'")+'\')"><div style="min-width:0;flex:1"><div class="ws-lname">'+esc(p.name)+(recentPR?' <span class="ws-prb">PR</span>':'')+'</div>'
+    return '<div class="ws-lift"><div class="ws-lrow" onclick="wsOpen(\''+js(k)+'\')"><div style="min-width:0;flex:1"><div class="ws-lname">'+esc(p.name)+(recentPR?' <span class="ws-prb">PR</span>':'')+'</div>'
       +'<div class="ws-lsub">'+(p.kind==='w'?(p.src==='you'?'your 1RM':'est. 1RM')+(p.assist?' (body weight less help)':'')+(d30!=null?' · '+(d30>=0?'+':'')+d30+' in 30 days':''):'bodyweight')+' · '+p.ses.length+' session'+(p.ses.length===1?'':'s')+'</div></div>'
       +spark(p.ses)+'<div style="text-align:right;white-space:nowrap">'+big+'</div></div>'
-      +(open?'<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="ebtn ws-chip" onclick="event.stopPropagation();wsEdit(\''+k.replace(/'/g,"\\'")+'\',\''+esc(p.name).replace(/'/g,'&#39;')+'\',\''+(p.id||'')+'\')">Edit 1RM ✎</button></div>':'')+hist+'</div>'; }).join('');
+      +(open?'<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="ebtn ws-chip" onclick="event.stopPropagation();wsEdit(\''+js(k)+'\',\''+js(p.name)+'\',\''+(p.id||'')+'\')">Edit 1RM ✎</button></div>':'')+hist+'</div>'; }).join('');
   return '<div class="ws-sec"><div class="ws-k">Strength progress · 1RM</div>'+rows+'<div class="foot" style="margin:6px 0 0">1RM is estimated from your best set (Epley and Brzycki averaged) over the last 90 days, or the number you set. Tap a lift for its history; 🏆 marks a PR.</div></div>';
 }
 window.wsOpen=function(k){ WS_OPEN=WS_OPEN===k?'':k; wkRefresh(true); };
@@ -200,3 +201,17 @@ var css=document.createElement('style'); css.textContent=
 +'@keyframes wsFall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes wsPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}';
 document.head.appendChild(css);
 })();
+
+/* Circuits (AMRAP/EMOM blocks): each weighted movement inside gets its recommended weight prefilled, like set logging does.
+   Only until Brad edits that block's movements himself (s.cm), so his own numbers always win. */
+(function(){
+if(typeof wcBuild!=='function') return;
+var origWc=wcBuild;
+window.wcBuild=function(x,s){
+  origWc(x,s); if(s.cm[x.id]||!x.mv) return;
+  var any=false, mv=x.mv.map(function(m){ var c={}; for(var k in m) c[k]=m[k];
+    if(!c.w&&WL_META[c.id]&&!/^rest$/i.test(c.n)){ var S=null; try{ S=wlSuggest({id:c.id,n:c.n,r:c.r,sets:0}); }catch(e){} if(S&&S.w>0){ c.w=S.w; any=true; } } return c; });
+  if(!any) return; s.cm[x.id]=mv; try{ origWc(x,s); } finally{ delete s.cm[x.id]; }
+};
+})();
+(function(){ var c=document.createElement('style'); c.textContent='.whoop .kv-row .k,.whoop .kv-row .k span{color:#eef2f5}.whoop .ebtn{max-width:100%;white-space:normal;box-sizing:border-box}.whoop .ws-coach{box-sizing:border-box;max-width:100%}'; document.head.appendChild(c); })();   /* phone: readable item names, buttons stay inside the card */
