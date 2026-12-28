@@ -43,7 +43,7 @@ function build(){
   Object.keys(P).forEach(function(k){ var p=P[k], cut=ymd(new Date(Date.now()-90*864e5)), rec=p.ses.filter(function(x){return x.e&&x.d>=cut;});
     p.est=Math.round(rec.length?Math.max.apply(null,rec.map(function(x){return x.e;})):p.best);
     var m=WS_MAN[k]; p.rm=p.est; p.src='est';
-    if(m&&m.rm>0){ var lastTs=p.last?new Date(p.last+'T23:59:00').getTime():0; if(m.at>=lastTs||!p.est){ p.rm=Math.round(m.rm); p.src='you'; } }
+    if(m&&m.rm>0){ var lastTs=p.last?new Date(p.last+'T00:00:00').getTime():0; if(m.at>=lastTs||!p.est){ p.rm=Math.round(m.rm); p.src='you'; } }
     if(p.rm>0) p.kind='w'; });
   Object.keys(WS_MAN).forEach(function(k){ if(!P[k]&&WS_MAN[k].rm>0) P[k]={key:k,name:WS_MAN[k].name||k,kind:'w',ses:[],best:0,bestReps:0,est:0,rm:Math.round(WS_MAN[k].rm),src:'you',pair:!!WS_MAN[k].pair,assist:!!WS_MAN[k].assist}; });
   return P;
@@ -67,7 +67,7 @@ window.wlSuggest=function(x){
     if(o&&o.w!=null&&o.p&&!o.p.fake){ aw=p.src==='you'?Math.max(o.w,rnd(x.id,Math.max(0,wlBW()-cap))):o.w; why=o.why; } else why='From your 1RM: '+aw+' lb of help for '+tgt+' reps.';
     return {w:aw,why:why+' · 1RM '+p.rm+' (body weight less help)',p:o?o.p:fake(x,aw),rm:p.rm,pct:Math.round(100*target/p.rm)};
   }
-  if(o&&o.w>0){ w=o.w; why=o.why; if(p.src==='you'&&w>cap*1.05){ /* logged sets beat the formula (275×5 every rep → 285 next); the cap only reins in a lower hand-set 1RM */ w=rnd(x.id,cap*1.05,true); why='Capped near your '+tgt+'-rep max from your 1RM.'; } }
+  if(o&&o.w>0){ w=o.w; why=o.why; if(p.src==='you'&&w>cap*1.05){ /* logged sets beat the formula (275×5 every rep → 285 next); the cap only reins in a lower hand-set 1RM */ w=Math.max(rnd(x.id,cap*1.05,true),Math.max.apply(null,[0].concat(o.p.sets.map(function(q){return +q.w||0;})))); why='Capped near your '+tgt+'-rep max from your 1RM.'; } }
   else { w=work; if(Z==='yellow') w*=0.97; if(Z==='red') w*=0.9; w=rnd(x.id,w); why=(Z==='red'?'Low recovery: 10% lighter. ':Z==='yellow'?'Yellow recovery: a touch lighter. ':'')+Math.round(100*pctFor(tgt+1))+'% of your 1RM for '+tgt+' reps.'; }
   return {w:w,why:why,p:o?o.p:fake(x,w),rm:p.rm,pct:Math.round(100*w/p.rm),per:M.pair?' each':''};
 };
@@ -162,8 +162,9 @@ window.wsToggle=function(){ WS_SHOW=!WS_SHOW; wkRefresh(true); };
 var origSummary=wlSummary;
 window.wlSummary=function(){
   var S=wlSession(), n=0; Object.keys(S.sets).forEach(function(k){ n+=S.sets[k].length; });
+  var T=(WL_CLOUD||{})[ymd()]; if(!n&&T&&T.sets){ Object.keys(T.sets).forEach(function(k){ n+=(T.sets[k]||[]).length; }); S={sets:T.sets,muscles:T.muscles||{},load:+T.load||0,strain:+T.strain||0}; }   // logged on another device today: show that session
   var mus=S.muscles; if(!Object.keys(mus).length){ var L=WL_CLOUD||{}, cut=ymd(new Date(Date.now()-6*864e5)); mus={}; Object.keys(L).forEach(function(d){ if(d>=cut){ var m=L[d].muscles||{}; Object.keys(m).forEach(function(g){ mus[g]=(mus[g]||0)+m[g]; }); } }); }
-  var Z=wlZone(), zc={green:'#16EC06',yellow:'#FFDE00',red:'#FF0026'}[Z.z]||'#8a929e';
+  var Z=wlZone(); if(!Z.z&&T&&T.rec) Z={z:T.rec,pct:null}; var zc={green:'#16EC06',yellow:'#FFDE00',red:'#FF0026'}[Z.z]||'#8a929e';
   var head='<div class="ws-head"><div class="ws-hl">'+ring(S.strain)+'<div class="ws-stats">'
     +'<div><div class="ws-big2">'+S.load.toLocaleString()+'</div><div class="ws-k">LB MOVED</div></div>'
     +'<div><div class="ws-big2">'+n+'</div><div class="ws-k">SETS</div></div>'
@@ -210,7 +211,7 @@ var origWc=wcBuild;
 window.wcBuild=function(x,s){
   origWc(x,s); if(s.cm[x.id]||!x.mv) return;
   var any=false, mv=x.mv.map(function(m){ var c={}; for(var k in m) c[k]=m[k];
-    if(!c.w&&WL_META[c.id]&&!/^rest$/i.test(c.n)){ var S=null; try{ S=wlSuggest({id:c.id,n:c.n,r:c.r,sets:0}); }catch(e){} if(S&&S.w>0){ c.w=S.w; any=true; } } return c; });
+    if(!c.w&&WL_META[c.id]&&!/^rest$/i.test(c.n)){ var S=null, ot=wlTarget; wlTarget=function(y){ return y&&y._r?y._r:ot(y); }; try{ S=wlSuggest({id:c.id,n:c.n,r:c.r,_r:+c.r||0,sets:0}); }catch(e){} wlTarget=ot; if(S&&S.w>0){ c.w=S.w; any=true; } } return c; });
   if(!any) return; s.cm[x.id]=mv; try{ origWc(x,s); } finally{ delete s.cm[x.id]; }
 };
 })();
