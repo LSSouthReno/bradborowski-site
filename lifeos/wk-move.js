@@ -25,6 +25,7 @@ var LIB=[   // [name, category, muscles (first = main)]
 function lib(n){ var k=String(n||'').toLowerCase().trim(); for(var i=0;i<LIB.length;i++) if(LIB[i][0].toLowerCase()===k) return LIB[i]; return null; }
 function guess(n){   // free text: guess the category from the words
   var k=String(n).toLowerCase();
+  if(/farmer|carry/.test(k)) return 'db';
   if(/run|walk|bike|row(er|ing)\b|elliptical|stair|rope|sled|treadmill|cardio|swim/.test(k)) return 'cd';
   if(/\bdb\b|dumbbell/.test(k)) return 'db'; if(/\bkb\b|kettlebell/.test(k)) return 'kb';
   if(/machine|cable|pulldown|leg press|assisted|smith/.test(k)) return 'mc';
@@ -39,6 +40,12 @@ function metaFor(n,inCirc){
   return M;
 }
 window.WK_MOVE_LIB=LIB;
+/* swap list: top up thin lists (curls, carries, added moves) with same-main-muscle moves from the library */
+var origAlts=wlAlts;
+window.wlAlts=function(x){ var out=origAlts(x); if(out.length>=4) return out;
+  var M=WL_META[x.id]||metaFor(x.on||x.n,false), g=M&&M.m&&M.m[0], cur=wlCore(x.n).toLowerCase(), seen={}; out.forEach(function(a){ seen[a.toLowerCase()]=1; });
+  if(g) LIB.forEach(function(L){ var k=L[0].toLowerCase(); if(out.length<8&&L[2].split(' ')[0].replace('-',' ')===g&&k!==cur&&!seen[k]){ seen[k]=1; out.push(L[0]); } });
+  return out; };
 /* register meta for added items and circuit moves so logging, 1RM and suggestions treat them like the plan's own lifts */
 var origItems=wkItems;
 window.wkItems=function(){
