@@ -18,7 +18,8 @@ var SYN=[[/\brdls?\b/g,'romanian deadlift'],[/\bohp\b/g,'overhead press'],[/\bdu
 function norm(t){ t=String(t||'').toLowerCase().replace(/[.!?]+$/,'').replace(/[“”"]/g,''); SYN.forEach(function(p){ t=t.replace(p[0],p[1]); }); return t; }
 var STOP={the:1,a:1,an:1,on:1,of:1,for:1,my:1,to:1,and:1,with:1,at:1,set:1,sets:1,rep:1,reps:1,lb:1,lbs:1,pounds:1,x:1,last:1,next:1,this:1,that:1,it:1,do:1,did:1,in:1,instead:1,please:1};
 function toks(t){ return norm(t).replace(/[^a-z0-9 -]/g,' ').split(/[\s-]+/).filter(function(w){ return w&&!STOP[w]&&!/^\d+$/.test(w); }).map(function(w){ return w.length>3?w.replace(/s$/,''):w; }); }
-function score(name,phrase){ var a=toks(typeof wlCore==='function'?wlCore(name):name), b=toks(phrase), n=0; if(!a.length||!b.length) return 0;
+function score(name,phrase){ var parts=String(name).split(/[,:+(]/); if(parts.length>1) return Math.max.apply(null,[score1(name,phrase)].concat(parts.map(function(p){ return score1(p,phrase); }))); return score1(name,phrase); }
+function score1(name,phrase){ var a=toks(typeof wlCore==='function'?wlCore(name):name), b=toks(phrase), n=0; if(!a.length||!b.length) return 0;
   b.forEach(function(w){ if(a.indexOf(w)>=0) n+=(w==='db'||w==='bb'||w==='kb')?.3:1; else if(a.some(function(x){ return x.length>3&&w.length>3&&(x.indexOf(w)===0||w.indexOf(x)===0); })) n+=.6; });
   return n/(1+.15*Math.abs(a.length-b.length)); }
 function items(){ try{ return wkItems(); }catch(e){ return []; } }
@@ -64,6 +65,9 @@ function swapItem(x,to){ var alts=[]; try{ alts=wlAlts(x)||[]; }catch(e){}
   var pick=null, sc=0; alts.concat((window.WK_MOVE_LIB||[]).map(function(L){ return L[0]; })).forEach(function(a){ var v=score(a,to); if(v>sc+.01){ sc=v; pick=a; } });
   var name=sc>=.6?pick:to.replace(/^\w/,function(c){ return c.toUpperCase(); });
   return wDo('',function(){ wlSwap(x.id,name); LAST=x.id; return 'Swapped to '+name; }); }
+function circMove(phrase){ var top=null, sc=0; items().filter(function(y){ return y.circ&&y.mv; }).forEach(function(y){ y.mv.forEach(function(mv,k){ var v=score(mv.n,phrase); if(v>sc){ sc=v; top={x:y,k:k,n:mv.n}; } }); }); return sc>=.6?top:null; }
+function swapCirc(c,to){ var pick=null, sc=0; (window.WK_MOVE_LIB||[]).forEach(function(L){ var v=score(L[0],to); if(v>sc+.01){ sc=v; pick=L[0]; } });
+  var name=sc>=.6?pick:to.replace(/^\w/,function(ch){ return ch.toUpperCase(); }); return wDo('',function(){ wcSwapTo(c.x.id,c.k,name); return 'Swapped '+c.n+' to '+name+' in the '+c.x.circ.k; }); }
 function addMove(txt){ txt=txt.trim(); var m;
   if((m=txt.match(/^(\d+(?:\.\d+)?)\s*(?:mile|mi)s?\s*(run|walk|jog|row|bike)?/))){ var mi=+m[1], kind=m[2]||'run';
     return wDo('',function(){ var s=wkState(), id='wkc'+Date.now(); s.custom.push({id:id,n:mi+' mile '+kind,dur:Math.max(5,Math.round(mi*(kind==='walk'?18:10)))});
@@ -89,14 +93,15 @@ function parse(raw){
   if(/^(?:i\s+)?(?:just\s+)?(?:ate|had|drank|eaten|have eaten|finished eating)\b/.test(t)||/^(?:log|add) (?:food|meal)\b/.test(t)||/\bfor (?:breakfast|lunch|dinner|a snack)\b/.test(t)) return food(t.replace(/^(?:i\s+)?(?:just\s+)?(?:log |add )?(?:food |meal )?(?:ate|had|drank|eaten|have eaten|finished eating)?\s*/,''));
   if(typeof FD==='object'&&FD&&FD.ask&&!/\b(set|rep|reps|swap|remove|squat|bench|deadlift|session)\b/.test(t)) return food(t,true);
   // session length / blocks
-  if((m=t.match(/\b(45|60|75|90)[ -]?(?:min(?:ute)?s?)?\s*(?:session|workout)\b/))||(m=t.match(/\b(?:make it|switch to|do|go)\s+(?:a\s+)?(45|60|75|90)\b/))){ var n=+m[1]; if(typeof wtTier!=='function') return {msg:'Session lengths are not on this page yet'}; var b=snap(); quiet(function(){ wtTier(n); }); undoToast(n+' minute session',function(){ restore(b); toast('Undone'); }); return {ok:1}; }
+  if((m=t.match(/\b(45|60|75|90)[ -]?(?:min(?:ute)?s?)?\s*(?:session|workout)\b/))||(m=t.match(/^(?:make it|switch to|do|go)\s+(?:a\s+)?(45|60|75|90)(?:\s*min(?:ute)?s?)?$/))){ var n=+m[1]; if(typeof wtTier!=='function') return {msg:'Session lengths are not on this page yet'}; var b=snap(); quiet(function(){ wtTier(n); }); undoToast(n+' minute session',function(){ restore(b); toast('Undone'); }); return {ok:1}; }
   if(/\b(?:add (?:the )?next block|add more (?:work|time)|more work|add (?:extra|bonus) work|i have more time|add another block)\b/.test(t)||/^add (\d+) (?:more )?min(?:ute)?s?$/.test(t)){ var b2=snap(); quiet(function(){ (window.wtNext||window.wkAdd)(); }); undoToast('Next block added',function(){ restore(b2); toast('Undone'); }); return {ok:1}; }
   if(/^(?:start|begin)(?: the)?(?: workout| timer| clock)?$/.test(t)){ return {ok:wDo('Timer started',function(){ wkStart(); return 'Timer started'; })}; }
   if(/^(?:stop|pause)(?: the)?(?: workout| timer| clock)$/.test(t)){ return {ok:wDo('Timer paused',function(){ wkStop(); return 'Timer paused'; })}; }
   if(/^(?:resume|keep going|unpause)/.test(t)){ return {ok:wDo('',function(){ wkResume(); return 'Timer resumed'; })}; }
   // swap
   if((m=t.match(/^(?:swap|switch|change|replace|sub(?:stitute)?)\s+(?:out\s+)?(?:the\s+)?(.+?)\s+(?:for|to|with|into)\s+(?:an?\s+|the\s+)?(.+)$/))||(m=t.match(/^(?:do|use)\s+(.+?)\s+instead of\s+(.+)$/))&&(m=[m[0],m[2],m[1]])){
-    x=best(m[1],function(y){ return !y.circ; }); if(!x) return {msg:'Could not find '+m[1]+' in today\'s plan'}; return {ok:swapItem(x,m[2])}; }
+    x=best(m[1],function(y){ return !y.circ; }); if(x) return {ok:swapItem(x,m[2])};
+    var cb=circMove(m[1]); if(cb) return {ok:swapCirc(cb,m[2])}; return {msg:'Could not find '+m[1]+' in today\'s plan'}; }
   // remove / undo set
   if(/\b(?:remove|delete|drop|take off|scratch|cut)\b.*\b(?:last|a|one|final) set\b/.test(t)||/^(?:one less|one fewer) set\b/.test(t)){ m=t.match(/\bset\s+(?:of|from|on)\s+(?:the\s+)?(.+)$/)||t.match(/\b(?:from|on)\s+(?:the\s+)?(.+)$/); x=m?best(m[1]):current(); if(!x) return {msg:'Which movement?'}; return {ok:dropSet(x)}; }
   if(/\b(?:undo|unlog|scratch) (?:that|the last) set\b|\bi didn'?t (?:do|finish) that set\b/.test(t)){ x=current(); var s0=wkState(), L0=items().filter(function(y){ return s0.sdone[y.id]>0; }); x=items().filter(function(y){ return y.id===LAST&&s0.sdone[y.id]>0; })[0]||L0[L0.length-1]; if(!x) return {msg:'No logged set to undo'}; return {ok:unlogSet(x)}; }
@@ -161,7 +166,7 @@ function live(m){ var e=document.getElementById('avLive'); if(e) e.textContent=m
 function state(on,label){ var p=el(); p.classList.toggle('on',!!on); var s=document.getElementById('avState'); if(s) s.textContent=label||(on?'Listening… tap the orb to stop':'Not listening');
   var f=document.getElementById('aiFab'); if(f){ f.classList.toggle('av-on',!!on); f.title=on?'Stop listening':'Talk: workout or food update (⌘J opens Atlas)'; f.setAttribute('aria-label',f.title); f.setAttribute('aria-pressed',on?'true':'false'); } }
 var LASTRUN={t:'',at:0};
-function run(text){ text=String(text||'').trim(); if(!text) return; var k=text.toLowerCase().replace(/[^a-z0-9]/g,''); if(k===LASTRUN.t&&Date.now()-LASTRUN.at<6000) return; LASTRUN={t:k,at:Date.now()}; live(text);
+function run(text){ text=String(text||'').trim(); if(!text) return; var k=text.toLowerCase().replace(/[^a-z0-9]/g,''); if(k===LASTRUN.t&&Date.now()-LASTRUN.at<2500) return; LASTRUN={t:k,at:Date.now()}; live(text);
   var parts=FOODRX.test(norm(text))?[text]:text.split(/\s*(?:,\s*)?\b(?:and then|then)\b\s*/i).filter(Boolean); if(parts.length>1){ parts.forEach(function(p){ one(p); }); return; } one(text); }
 function one(text){ var r; try{ r=parse(text); }catch(e){ r={msg:'Could not apply that: '+e.message}; }
   if(r&&r.msg){ status(r.msg); undoToast(r.msg,null); } else if(r&&r.ok&&!r.async) status('Done ✓'); }
@@ -169,7 +174,7 @@ window.avSubmit=function(f){ var v=f.t.value; f.t.value=''; run(v); return false
 function startRec(){
   if(!SR){ state(false,'Voice is not available here'); status('This browser has no built-in speech recognition. Tap the box and use the keyboard mic to dictate.'); var i=document.querySelector('#avForm input'); if(i) i.focus(); return; }
   try{ REC=new SR(); }catch(e){ REC=null; SR=null; return startRec(); }
-  REC.lang='en-US'; REC.interimResults=true; REC.maxAlternatives=1; REC.continuous=!/iPhone|iPad|iPod/.test(navigator.userAgent);   // iOS ends each phrase; we restart it
+  REC.lang='en-US'; REC.interimResults=true; REC.maxAlternatives=1; REC.continuous=true;   // iOS may still end after a phrase; onend restarts it
   FINAL=''; HEARD=''; STOPPING=false;
   REC.onresult=function(e){ var interim=''; for(var i=e.resultIndex;i<e.results.length;i++){ var tx=e.results[i][0].transcript; if(e.results[i].isFinal){ run(tx); HEARD=''; } else interim+=tx; } if(interim){ HEARD=interim; live(interim); }
     clearTimeout(SIL); if(HEARD) SIL=setTimeout(function(){ if(HEARD&&ON){ var h=HEARD; HEARD=''; run(h); try{ REC.abort(); }catch(e){} } },1800); };   // abort drops the late final of the same words; onend restarts   // iOS sometimes never marks a phrase final
@@ -177,7 +182,7 @@ function startRec(){
     if(c==='not-allowed'||c==='service-not-allowed'){ ON=false; state(false,'Microphone blocked'); status('The microphone is blocked for this page'+(navigator.standalone?' in the Home Screen app':'')+'. Allow it in Settings, or use the box below (tap the keyboard mic to dictate).'); var i=document.querySelector('#avForm input'); if(i) i.focus(); }
     else if(c==='no-speech'||c==='aborted'){ /* restart in onend */ }
     else status('Voice: '+c); };
-  REC.onend=function(){ if(HEARD){ var h=HEARD; HEARD=''; run(h); } if(ON&&!STOPPING){ try{ REC.start(); return; }catch(e){} } ON=false; state(false); };
+  REC.onend=function(){ if(HEARD){ var h=HEARD; HEARD=''; run(h); } if(ON&&!STOPPING){ try{ REC.start(); return; }catch(e){ ON=false; state(false,'Paused · tap the orb to keep listening'); return; } } ON=false; state(false); };
   try{ REC.start(); ON=true; state(true); status(''); live(''); }catch(e){ ON=false; state(false,'Voice could not start'); status(e.message); }
 }
 function stopRec(){ STOPPING=true; ON=false; clearTimeout(SIL); try{ REC&&REC.stop(); }catch(e){} state(false,'Stopped · tap the orb to talk again'); }
