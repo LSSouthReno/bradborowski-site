@@ -40,11 +40,11 @@ window.wkBaseItems=function(){
   Array.prototype.splice.apply(out,[at+1,0].concat(add));
   return out;
 };
-window.wtTier=function(t){ var s=wkState(); s.xn=countFor(t); wkSave(s); wkRefresh(true); toast(t+' minute session'); };
+window.wtTier=function(t){ var s=wkState(); s.xn=countFor(t); s.xh=[]; wkSave(s); wkRefresh(true); toast(t+' minute session'); };
 function short(e){ return e[1].replace(/\s+\d+\s*×.*$/,''); }
 function block(n){ var E=extras(), e=E[n]; if(!e) return []; var g=[e]; if(e[6]) for(var i=n+1;i<E.length&&E[i][6]===e[6]&&E[i][5]===e[5];i++) g.push(E[i]); return g; }   // a superset pair goes in together
 window.wkAdd=window.wtNext=function(){ var s=wkState(), n=xn(s), g=block(n); if(!g.length) return toast('That is the full 90'); s.xn=n+g.length; s.xh=(s.xh||[]).concat([g.length]); wkSave(s); wkRefresh(true); toast(g.map(short).join(' + ')+' added · +'+g.reduce(function(a,e){return a+e[2];},0)+' min'); };
-window.wtUndo=function(){ var s=wkState(), n=xn(s); if(!n) return; var k=(s.xh&&s.xh.length)?s.xh.pop():1; k=Math.min(k,n); var g=extras().slice(n-k,n); s.xn=n-k; g.forEach(function(e){ delete s.checks[e[0]]; }); wkSave(s); wkRefresh(true); toast('Removed '+g.map(short).join(' + ')); };
+window.wtUndo=function(){ var s=wkState(), n=xn(s); if(!n) return; var k=(s.xh&&s.xh.length)?s.xh.pop():1; k=Math.min(k,n); var g=extras().slice(n-k,n); s.xn=n-k; g.forEach(function(e){ delete s.checks[e[0]]; delete s.sdone[e[0]]; }); wkSave(s); wkRefresh(true); toast('Removed '+g.map(short).join(' + ')); };
 function tierBar(){
   var s=wkState(), n=xn(s), cur=tierOf(n), b=baseMin(), E=extras(), auto=s.xn==null;
   var tot=b+E.slice(0,n).reduce(function(a,e){return a+e[2];},0);
