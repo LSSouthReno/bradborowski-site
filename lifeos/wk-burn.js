@@ -50,7 +50,7 @@ function burn(){
     else { var c3=rate(K.met)*curT; out.done+=c3; if(K.k!=='s') out.aer+=c3; }
     if(cur.circ&&s.cgo[cur.id]&&open>curT) out.done+=rate(3.5)*(open-curT); }   // milling around before the clock started
   var proj=out.done;
-  rem.forEach(function(x,i){ var K=kind(x), left=Math.max(0,(x.cur!=null?x.cur:x.dur)-(i===0?curT:0)), full=(x.cur!=null?x.cur:x.dur);
+  rem.forEach(function(x,i){ var K=kind(x), left=Math.max(0,x.dur-(i===0?curT:0)), full=x.dur;   // finishing everything = the full planned time, not the hard-out trim
     if(K.k==='d'){ proj+=K.per*B*K.mi*(i===0?Math.max(0,1-curT/Math.max(1,x.dur)):1); return; }
     proj+=rate(K.met)*left;
     if(K.k==='s'){ var d=s.sdone[x.id]||0, f=full/Math.max(1,x.dur); (x.sa||[]).slice(d).forEach(function(q){ if(q.r>0) proj+=setCal(x.id,q,B,perMin,false)*Math.min(1,f+0.15); }); }
@@ -74,7 +74,7 @@ window.wlPush=function(){
   foodCall({action:'liftsave',date:ymd(),session:S,clear:clear}).then(function(r){ try{ localStorage.setItem(mk,JSON.stringify(mine)); }catch(e){} return r; }).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
     .catch(function(){ WL_LAST=''; setTimeout(wlQueue,30000); });
 };
-function today(){ var b=burn(), s=wkState(), T=(WL_CLOUD||{})[ymd()]||{};
+function today(){ var b={done:0,proj:0}; try{ b=burn(); }catch(e){ console.error('wkBurn',e); } s=wkState(), T=(WL_CLOUD||{})[ymd()]||{};
   if(!s.start&&T.kcal>b.done) return {done:+T.kcal,proj:Math.max(+T.kproj||0,+T.kcal),cloud:1,started:1};   // logged on another device
   b.started=!!s.start; return b; }
 window.wkBurnToday=today;
@@ -91,7 +91,7 @@ if(typeof wlSummary==='function'){ var prevSum=wlSummary;
   window.wlSummary=function(){ var h=prevSum(), b=today(); if(!(b.done>0)&&!b.started) return h;
     return h.replace('<div class="ws-stats">','<div class="ws-stats"><div><div class="ws-big2" style="color:#FF7A45">'+b.done.toLocaleString()+'</div><div class="ws-k">CAL BURNED</div></div>'); }; }
 /* Food log: eaten minus burned */
-function netLine(){ var d=FD&&FD.data, b=today(); if(!d||!d.totals||!(b.done>0)) return '';
+function netLine(){ var d=FD&&FD.data; if(!d||!d.totals||(FD.date&&FD.date!==ymd())||(d.date&&d.date!==ymd())) return ''; var b=today(); if(!(b.done>0)) return '';   // today only
   var t=d.totals, g=d.goals||{}, net=Math.round(t.cal-b.done), left=g.cal?Math.round(g.cal-net):null;
   return '<b>Net '+net.toLocaleString()+' cal</b> = '+Number(t.cal).toLocaleString()+' eaten − '+b.done.toLocaleString()+' burned in your workout'+(left!=null?' · '+left.toLocaleString()+' left with the workout counted':''); }
 if(typeof foodBody==='function'){ var prevFood=foodBody;
