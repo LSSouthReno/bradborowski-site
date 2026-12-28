@@ -183,6 +183,9 @@ function startRec(){
     else if(c==='no-speech'||c==='aborted'){ /* restart in onend */ }
     else status('Voice: '+c); };
   REC.onend=function(){ if(HEARD){ var h=HEARD; HEARD=''; run(h); } if(ON&&!STOPPING){ try{ REC.start(); return; }catch(e){ ON=false; state(false,'Paused · tap the orb to keep listening'); return; } } ON=false; state(false); };
+  var GOT=false; REC.onaudiostart=REC.onstart=function(e){ if(e&&e.type==='audiostart') GOT=true; };
+  REC.onspeechstart=function(){ GOT=true; };
+  setTimeout(function(){ if(ON&&!GOT&&!HEARD&&!FINAL){ status('The mic is not answering. Tap the box below to type, or use the keyboard mic to dictate.'); var i=document.querySelector('#avForm input'); if(i) i.focus(); } },6000);   // a mic that never starts must not look like it is listening
   try{ REC.start(); ON=true; state(true); status(''); live(''); }catch(e){ ON=false; state(false,'Voice could not start'); status(e.message); }
 }
 function stopRec(){ STOPPING=true; ON=false; clearTimeout(SIL); try{ REC&&REC.stop(); }catch(e){} state(false,'Stopped · tap the orb to talk again'); }
