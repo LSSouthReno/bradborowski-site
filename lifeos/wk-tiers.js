@@ -87,13 +87,13 @@ function wgVal(el){ var v=parseFloat(String(el.value).replace(',','.')); if(!isF
 function wgLabel(){ var d=document.getElementById('wgDoneBtn'); if(!d) return; var wi=document.querySelector('#wgOv input[data-f="w"]'), ri=document.querySelector('#wgOv input[data-f="r"]');
   var w=wi?wgVal(wi):null, r=ri?wgVal(ri):null, c=cur(), p=c.st&&c.st.k==='s'?planned(c.st):{r:0,w:0}; if(w===null) w=p.w; if(r===null) r=p.r;
   d.textContent='✓ Done · '+r+(w?' × '+w:''); }
-function wgFit(el){ el.style.width=Math.max(2,String(el.value).length+0.6)+'ch'; }
+function wgFit(el){ el.style.width=Math.max(2,String(el.value).length+0.3)+'ch'; }
 /* typed values: commit without repainting so a tap on Done right after typing still lands */
 function wgCommit(){ var c=cur(), st=c.st; if(!st||st.k!=='s') return; var p=planned(st);
   document.querySelectorAll('#wgOv input[data-f]').forEach(function(el){ var v=wgVal(el), f=el.dataset.f, o=f==='w'?p.w:p.r; if(v===null){ el.value=o; wgFit(el); return; } if(v!==o){ wgApply(f,v-o); p=planned(st); } el.value=v; wgFit(el); });
   wgLabel(); }
 window.wgIn=function(el){ wgFit(el); wgLabel(); };
-window.wgFocus=function(el){ try{ el.select(); }catch(e){} requestAnimationFrame(function(){ try{ el.setSelectionRange(0,el.value.length); }catch(e){ el.select(); } }); };
+window.wgFocus=function(el){ var v0=el.value; try{ el.select(); }catch(e){} requestAnimationFrame(function(){ if(document.activeElement===el&&el.value===v0) try{ el.setSelectionRange(0,el.value.length); }catch(e){} }); };
 window.wgKey=function(ev,el){ if(ev.key==='Enter'){ ev.preventDefault(); wgCommit(); el.blur(); } };
 window.wgBlur=function(){ wgCommit(); };
 window.wgDone=function(){ wgCommit(); var c=cur(), st=c.st; if(!st) return; var s=c.s;
@@ -119,7 +119,7 @@ function wgSetRow(x,btn){ var s=wkState(), n=(s.xs||{})[x.id]||0, nm=esc(wlCore(
   return '<div style="display:flex;gap:8px;margin:8px 0 0"><button type="button" style="'+btn+';flex:1" onclick="wgAddSet(\''+x.id+'\')">+ Add set'+(arguments[2]?' · '+nm:'')+'</button>'
     +(n?'<button type="button" style="'+btn+';flex:1" onclick="wgRmSet(\''+x.id+'\')">− Remove set</button>':'')+'</div>'; }
 function wgPrevLift(c){ var p=c.L[c.i-1]; if(!p||p.k!=='s'||(c.st&&c.st.x.id===p.x.id)) return null; var s=c.s; return (s.checks[p.x.id]||(s.sdone[p.x.id]||0)>=p.x.sa.length)?p.x:null; }   // the movement just finished: extra sets after its last prescribed one
-function big(v,u,f){ return '<input type="text" class="mono" data-f="'+f+'" inputmode="'+(f==='w'?'decimal':'numeric')+'" enterkeyhint="done" autocomplete="off" aria-label="'+(f==='w'?'Weight':'Reps')+'" value="'+v+'" onfocus="wgFocus(this)" oninput="wgIn(this)" onkeydown="wgKey(event,this)" onblur="wgBlur()" onchange="wgBlur()" style="font-size:64px!important;font-weight:800;line-height:1;height:auto!important;min-height:0!important;width:'+Math.max(2,String(v).length+0.6)+'ch;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#fff!important;text-align:center;padding:0!important;margin:0;caret-color:#ff7a45;-webkit-appearance:none;appearance:none"><span style="font-size:18px;color:#9aa3ad;margin-left:6px">'+u+'</span>'; }
+function big(v,u,f){ return '<input type="text" class="mono" data-f="'+f+'" inputmode="'+(f==='w'?'decimal':'numeric')+'" enterkeyhint="done" autocomplete="off" aria-label="'+(f==='w'?'Weight':'Reps')+'" value="'+v+'" onfocus="wgFocus(this)" oninput="wgIn(this)" onkeydown="wgKey(event,this)" onblur="wgBlur()" onchange="wgBlur()" style="font-size:64px!important;font-weight:800;line-height:1;height:auto!important;min-height:0!important;width:'+Math.max(2,String(v).length+0.3)+'ch;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#fff!important;text-align:center;padding:0!important;margin:0;caret-color:#ff7a45;-webkit-appearance:none;appearance:none"><span style="font-size:18px;color:#9aa3ad;margin-left:6px">'+u+'</span>'; }
 function adj(f,inc,v,u){ var b='min-width:64px;min-height:64px;font-size:30px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff';
   return '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0"><button type="button" style="'+b+'" aria-label="Less '+u+'" onclick="wgAdj(\''+f+'\',-'+inc+')">−</button><div style="min-width:150px;text-align:center">'+big(v,u,f)+'</div><button type="button" style="'+b+'" aria-label="More '+u+'" onclick="wgAdj(\''+f+'\','+inc+')">+</button></div>'; }
 function wgRestHtml(s,btn){ var R=s.rest; if(!R) return ''; var left=Math.ceil((R.end-Date.now())/1000), over=left<=0, a=Math.abs(left);
