@@ -45,7 +45,7 @@ function burn(){
   ck.forEach(function(x){ var K=kind(x), t=spentOn(x,s.checks[x.id]); prev=Math.max(prev||0,s.checks[x.id]);
     if(K.k==='0') return; used+=t;
     if(K.k==='d'){ var c=K.per*B*K.mi; out.done+=c; out.aer+=c; return; }
-    if(x.circ){ var nr=+(s.rounds||{})[x.id]||0; if(t<x.dur*0.25) t=nr>0?Math.max(t,nr*roundMin(x)):x.dur;   // checked off afterwards: time from the rounds he logged
+    if(x.circ){ var nr=+(s.rounds||{})[x.id]||0; if(t<x.dur*0.25){ var t2=Math.min(x.dur,nr*(x.circ.k==='EMOM'?1:roundMin(x))); used+=Math.max(0,t2-t); t=Math.max(t,t2); }   // checked off afterwards: time from the rounds he logged, none if no rounds
       var cc=circCal(x,t); out.done+=cc; out.aer+=cc; return; }
     if(K.k!=='s'&&t<x.dur*0.25) t=x.dur;               // checked off afterwards in one go: credit the planned time
     var c2=rate(K.met)*t; out.done+=c2; if(K.k!=='s') out.aer+=c2; });
@@ -79,7 +79,7 @@ window.wlPush=function(){
   foodCall({action:'liftsave',date:ymd(),session:S,clear:clear}).then(function(r){ try{ localStorage.setItem(mk,JSON.stringify(mine)); }catch(e){} return r; }).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
     .catch(function(){ WL_LAST=''; setTimeout(wlQueue,30000); });
 };
-function today(){ var b={done:0,proj:0}; try{ b=burn(); }catch(e){ console.error('wkBurn',e); } s=wkState(), T=(WL_CLOUD||{})[ymd()]||{};
+function today(){ var b={done:0,proj:0}; try{ b=burn(); }catch(e){ console.error('wkBurn',e); } var s=wkState(), T=(WL_CLOUD||{})[ymd()]||{};
   if(!s.start&&T.kcal>b.done) return {done:+T.kcal,proj:Math.max(+T.kproj||0,+T.kcal),cloud:1,started:1};   // logged on another device
   b.started=!!s.start; return b; }
 window.wkBurnToday=today;
