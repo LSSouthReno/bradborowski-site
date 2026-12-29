@@ -79,10 +79,24 @@ window.wgOpen=function(){ WG=true; wlPrime(); var s=wkState(); if(!s.start){ s.s
 window.wgClose=function(){ WG=false; var e=document.getElementById('wgOv'); if(e) e.remove(); document.documentElement.style.overflow=''; wkRefresh(true); };
 function cur(){ var s=wkState(), L=steps(), i=0; while(i<L.length&&done(L[i],s)) i++; return {s:s,L:L,i:i,st:L[i]}; }
 function setSd(s,x){ if(!s.sd[x.id]) s.sd[x.id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); return s.sd[x.id]; }
-window.wgAdj=function(f,d){ var c=cur(), st=c.st; if(!st||st.k!=='s') return; var s=c.s, a=setSd(s,st.x), p=planned(st);
+function wgApply(f,d){ var c=cur(), st=c.st; if(!st||st.k!=='s') return false; var s=c.s, a=setSd(s,st.x), p=planned(st);
   for(var k=st.set;k<a.length;k++){ if(f==='w'){ var base=(k===st.set?p.w:(+a[k].w||p.w)); a[k].w=Math.max(0,base+d); } else a[k].r=Math.max(1,(k===st.set?p.r:(+a[k].r||p.r))+d); }
-  wkSave(s); paint(); };
-window.wgDone=function(){ var c=cur(), st=c.st; if(!st) return; var s=c.s;
+  wkSave(s); return true; }
+window.wgAdj=function(f,d){ wgCommit(); if(wgApply(f,d)) paint(); };
+function wgVal(el){ var v=parseFloat(String(el.value).replace(',','.')); if(!isFinite(v)) return null; return el.dataset.f==='w'?Math.max(0,Math.round(v*10)/10):Math.max(1,Math.round(v)); }
+function wgLabel(){ var d=document.getElementById('wgDoneBtn'); if(!d) return; var wi=document.querySelector('#wgOv input[data-f="w"]'), ri=document.querySelector('#wgOv input[data-f="r"]');
+  var w=wi?wgVal(wi):null, r=ri?wgVal(ri):null, c=cur(), p=c.st&&c.st.k==='s'?planned(c.st):{r:0,w:0}; if(w===null) w=p.w; if(r===null) r=p.r;
+  d.textContent='✓ Done · '+r+(w?' × '+w:''); }
+function wgFit(el){ el.style.width=Math.max(2,String(el.value).length+0.6)+'ch'; }
+/* typed values: commit without repainting so a tap on Done right after typing still lands */
+function wgCommit(){ var c=cur(), st=c.st; if(!st||st.k!=='s') return; var p=planned(st);
+  document.querySelectorAll('#wgOv input[data-f]').forEach(function(el){ var v=wgVal(el), f=el.dataset.f, o=f==='w'?p.w:p.r; if(v===null){ el.value=o; wgFit(el); return; } if(v!==o){ wgApply(f,v-o); p=planned(st); } el.value=v; wgFit(el); });
+  wgLabel(); }
+window.wgIn=function(el){ wgFit(el); wgLabel(); };
+window.wgFocus=function(el){ try{ el.select(); }catch(e){} requestAnimationFrame(function(){ try{ el.setSelectionRange(0,el.value.length); }catch(e){ el.select(); } }); };
+window.wgKey=function(ev,el){ if(ev.key==='Enter'){ ev.preventDefault(); wgCommit(); el.blur(); } };
+window.wgBlur=function(){ wgCommit(); };
+window.wgDone=function(){ wgCommit(); var c=cur(), st=c.st; if(!st) return; var s=c.s;
   if(st.k==='s'){ var a=setSd(s,st.x), p=planned(st); a[st.set]={r:p.r,w:p.w}; s.sdone[st.x.id]=st.set; wkSave(s); wlSetDone(st.x.id);
     if(st.ss){ var t=wkState(); t.rest=(st.last&&st.grest&&c.L[c.i+1])?{end:Date.now()+st.grest*1000,total:st.grest,id:st.x.id}:null; wkSave(t); wkRefresh(true); } }   // superset: go straight from A to B, rest after the pair
   else if(st.k==='c') wcDone(st.x.id); else wkCheck(st.x.id,true);
@@ -95,23 +109,35 @@ window.wgBack=function(){ var c=cur(); if(!c.i) return; var st=c.L[c.i-1], s=c.s
   if(st.k==='s'){ s.sdone[st.x.id]=st.set; delete s.checks[st.x.id]; var kk=st.x.id+':'+st.set; if(g[kk]!=null&&s.sd[st.x.id]){ s.sd[st.x.id][st.set].r=g[kk]; delete g[kk]; } }
   else { delete s.checks[st.x.id]; delete g[st.x.id]; }
   s.rest=null; wkSave(s); paint(); };
-function big(v,u){ return '<span style="font-size:64px;font-weight:800;line-height:1" class="mono">'+v+'</span><span style="font-size:18px;color:#9aa3ad;margin-left:6px">'+u+'</span>'; }
+/* extra sets beyond the plan (Dec 29): copies the last set's weight and reps, counts in "X of N", logs like any set; s.xs[id] = how many were added */
+function wgFind(id){ return wkItems().filter(function(y){ return y.id===id; })[0]; }
+window.wgAddSet=function(id){ wgCommit(); var s=wkState(), x=wgFind(id); if(!x||!x.sa) return; var a=setSd(s,x), l=a[a.length-1]||{r:wlTarget(x)||5,w:0};
+  a.push({r:l.r,w:l.w}); s.xs=s.xs||{}; s.xs[id]=(s.xs[id]||0)+1; delete s.checks[id]; if(s.rest&&s.rest.id===id) s.rest=null; wkSave(s); wkHistSave(x,s); paint(); };
+window.wgRmSet=function(id){ var s=wkState(), x=wgFind(id); if(!x||!s.xs||!(s.xs[id]>0)) return; var a=setSd(s,x); a.pop(); s.xs[id]--;
+  if((s.sdone[id]||0)>a.length) s.sdone[id]=a.length; if(a.length&&(s.sdone[id]||0)>=a.length&&!s.checks[id]) s.checks[id]=Date.now(); wkSave(s); wkHistSave(x,s); paint(); };
+function wgSetRow(x,btn){ var s=wkState(), n=(s.xs||{})[x.id]||0, nm=esc(wlCore(x.n));
+  return '<div style="display:flex;gap:8px;margin:8px 0 0"><button type="button" style="'+btn+';flex:1" onclick="wgAddSet(\''+x.id+'\')">+ Add set'+(arguments[2]?' · '+nm:'')+'</button>'
+    +(n?'<button type="button" style="'+btn+';flex:1" onclick="wgRmSet(\''+x.id+'\')">− Remove set</button>':'')+'</div>'; }
+function wgPrevLift(c){ var p=c.L[c.i-1]; if(!p||p.k!=='s'||(c.st&&c.st.x.id===p.x.id)) return null; var s=c.s; return (s.checks[p.x.id]||(s.sdone[p.x.id]||0)>=p.x.sa.length)?p.x:null; }   // the movement just finished: extra sets after its last prescribed one
+function big(v,u,f){ return '<input type="text" class="mono" data-f="'+f+'" inputmode="'+(f==='w'?'decimal':'numeric')+'" enterkeyhint="done" autocomplete="off" aria-label="'+(f==='w'?'Weight':'Reps')+'" value="'+v+'" onfocus="wgFocus(this)" oninput="wgIn(this)" onkeydown="wgKey(event,this)" onblur="wgBlur()" onchange="wgBlur()" style="font-size:64px!important;font-weight:800;line-height:1;height:auto!important;min-height:0!important;width:'+Math.max(2,String(v).length+0.6)+'ch;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#fff!important;text-align:center;padding:0!important;margin:0;caret-color:#ff7a45;-webkit-appearance:none;appearance:none"><span style="font-size:18px;color:#9aa3ad;margin-left:6px">'+u+'</span>'; }
 function adj(f,inc,v,u){ var b='min-width:64px;min-height:64px;font-size:30px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff';
-  return '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0"><button type="button" style="'+b+'" aria-label="Less '+u+'" onclick="wgAdj(\''+f+'\',-'+inc+')">−</button><div style="min-width:150px;text-align:center">'+big(v,u)+'</div><button type="button" style="'+b+'" aria-label="More '+u+'" onclick="wgAdj(\''+f+'\','+inc+')">+</button></div>'; }
+  return '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0"><button type="button" style="'+b+'" aria-label="Less '+u+'" onclick="wgAdj(\''+f+'\',-'+inc+')">−</button><div style="min-width:150px;text-align:center">'+big(v,u,f)+'</div><button type="button" style="'+b+'" aria-label="More '+u+'" onclick="wgAdj(\''+f+'\','+inc+')">+</button></div>'; }
+function wgRestHtml(s,btn){ var R=s.rest; if(!R) return ''; var left=Math.ceil((R.end-Date.now())/1000), over=left<=0, a=Math.abs(left);
+  return '<div style="border-radius:16px;padding:12px 14px;margin:0 0 14px;background:'+(over?'rgba(22,236,6,.14)':'rgba(0,147,231,.16)')+';display:flex;align-items:center;gap:10px"><b>'+(over?'Rest done: go':'Rest')+'</b><span class="mono" style="font-size:34px;font-weight:800">'+(over?'+':'')+Math.floor(a/60)+':'+('0'+(a%60)).slice(-2)+'</span>'
+    +'<span style="margin-left:auto;display:flex;gap:6px"><button type="button" style="'+btn+';min-height:44px" onclick="wlRestAdd(30)">+30s</button><button type="button" style="'+btn+';min-height:44px" onclick="wlRestSkip()">'+(over?'Close':'Skip')+'</button></span></div>'; }
 function paint(){
-  if(!WG) return; var e=document.getElementById('wgOv'); if(!e){ e=document.createElement('div'); e.id='wgOv'; e.style.cssText='position:fixed;inset:0;z-index:100000;background:#0b0f13;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit'; document.body.appendChild(e); document.documentElement.style.overflow='hidden'; }
+  if(!WG) return; var ae=document.activeElement; if(ae&&ae.dataset&&ae.dataset.f&&ae.closest&&ae.closest('#wgOv')){ var rr=document.getElementById('wgRest'); if(rr) rr.innerHTML=wgRestHtml(wkState(),'min-height:52px;padding:0 18px;font-size:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff'); return; } var e=document.getElementById('wgOv'); if(!e){ e=document.createElement('div'); e.id='wgOv'; e.style.cssText='position:fixed;inset:0;z-index:100000;background:#0b0f13;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit'; document.body.appendChild(e); document.documentElement.style.overflow='hidden'; }
   var c=cur(), s=c.s, st=c.st, L=c.L, nd=L.filter(function(x){ return done(x,s); }).length, pct=L.length?Math.round(100*nd/L.length):100;
   var btn='min-height:52px;padding:0 18px;font-size:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff';
   var h='<div style="max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 28px">'
     +'<div style="display:flex;align-items:center;gap:10px"><b style="font-size:15px;letter-spacing:.08em">WORKOUT MODE</b><span class="mono" style="color:#9aa3ad;font-size:14px">'+nd+' of '+L.length+'</span><button type="button" style="'+btn+';margin-left:auto;min-height:44px" onclick="wgClose()">✕ Close</button></div>'
     +'<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin:10px 0 16px"><div style="height:8px;border-radius:4px;width:'+pct+'%;background:#ff7a45"></div></div>';
-  var R=s.rest; if(R){ var left=Math.ceil((R.end-Date.now())/1000), over=left<=0, a=Math.abs(left);
-    h+='<div style="border-radius:16px;padding:12px 14px;margin:0 0 14px;background:'+(over?'rgba(22,236,6,.14)':'rgba(0,147,231,.16)')+';display:flex;align-items:center;gap:10px"><b>'+(over?'Rest done: go':'Rest')+'</b><span class="mono" style="font-size:34px;font-weight:800">'+(over?'+':'')+Math.floor(a/60)+':'+('0'+(a%60)).slice(-2)+'</span>'
-      +'<span style="margin-left:auto;display:flex;gap:6px"><button type="button" style="'+btn+';min-height:44px" onclick="wlRestAdd(30)">+30s</button><button type="button" style="'+btn+';min-height:44px" onclick="wlRestSkip()">'+(over?'Close':'Skip')+'</button></span></div>'; }
-  if(!st){ h+='<div style="text-align:center;padding:40px 0"><div style="font-size:44px;font-weight:800">All done</div><div style="color:#9aa3ad;margin:8px 0 20px">'+nd+' steps finished.</div><button type="button" class="ebtn pri" style="min-height:56px;width:100%;font-size:18px" onclick="wgClose()">Back to the card</button></div>'; }
+  h+='<div id="wgRest">'+wgRestHtml(s,btn)+'</div>';
+  var pv=wgPrevLift(c);
+  if(!st){ h+='<div style="text-align:center;padding:40px 0"><div style="font-size:44px;font-weight:800">All done</div><div style="color:#9aa3ad;margin:8px 0 20px">'+nd+' steps finished.</div><button type="button" class="ebtn pri" style="min-height:56px;width:100%;font-size:18px" onclick="wgClose()">Back to the card</button>'+(pv?wgSetRow(pv,btn,1):'')+'</div>'; }
   else {
     var x=st.x, nm=st.k==='s'?wlCore(x.n):x.n, nx=L.slice(c.i+1).filter(function(y){ return !done(y,s); })[0];
-    h+='<div style="color:#9aa3ad;font-size:14px;margin:0 0 4px">'+(st.ss?'Superset · '+st.ss+' · ':'')+(st.k==='s'?'Set '+(st.set+1)+' of '+st.of:st.k==='c'?x.circ.k+' block':Math.round(x.dur)+' min')+'</div>'
+    h+='<div style="color:#9aa3ad;font-size:14px;margin:0 0 4px">'+(st.ss?'Superset · '+st.ss+' · ':'')+(st.k==='s'?'Set '+(st.set+1)+' of '+st.of+(st.set>=st.of-((s.xs||{})[x.id]||0)?' · added':''):st.k==='c'?x.circ.k+' block':Math.round(x.dur)+' min')+'</div>'
       +'<div style="font-size:30px;font-weight:800;line-height:1.15;margin:0 0 14px">'+esc(nm)+'</div>';
     if(st.k==='s'){ var p=planned(st), M=WL_META[x.id]||{};
       h+=adj('w',M.pair?5:5,p.w,'lb'+(M.pair?' each':'')+(M.assist?' help':''))+(p.rec?'<div style="text-align:center;font-size:12.5px;color:#9aa3ad;margin:-2px 0 6px">recommended</div>':'')+adj('r',1,p.r,'reps'); }
@@ -119,8 +145,9 @@ function paint(){
       h+=x.mv.map(function(m,k){ return '<div style="font-size:20px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)"><b class="mono" style="display:inline-block;min-width:44px">'+(x.circ.k==='EMOM'?'M'+(k+1):(m.r||''))+'</b>'+(x.circ.k==='EMOM'&&m.r?m.r+' ':'')+esc(m.n)+(m.w?' · '+m.w+' lb':'')+'</div>'; }).join('')
         +'<div style="display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap">'+(Lft===null?'<button type="button" class="ebtn pri" style="min-height:52px;font-size:17px" onclick="wcGo(\''+x.id+'\','+Math.max(1,Math.round(x.dur))+')">▶ Start '+Math.round(x.dur)+' min</button>':'<b class="mono" style="font-size:34px">'+(Lft>0?Math.floor(Lft/60)+':'+('0'+Math.floor(Lft%60)).slice(-2):'Time!')+'</b>')
         +'<span style="margin-left:auto;display:flex;align-items:center;gap:8px"><b class="mono" style="font-size:22px">Round '+(s.rounds[x.id]||0)+'</b><button type="button" style="'+btn+'" onclick="wcRound(\''+x.id+'\',-1)">−</button><button type="button" class="ebtn pri" style="min-height:52px;font-size:17px" onclick="wcRound(\''+x.id+'\',1)">+1 round</button></span></div>'; }
-    h+='<button type="button" class="ebtn pri" style="display:block;width:100%;min-height:76px;font-size:26px;font-weight:800;border-radius:18px;margin:14px 0 12px" onclick="wgDone()">✓ Done'+(st.k==='s'?' · '+planned(st).r+(planned(st).w?' × '+planned(st).w:''):'')+'</button>'
+    h+='<button type="button" class="ebtn pri" style="display:block;width:100%;min-height:76px;font-size:26px;font-weight:800;border-radius:18px;margin:14px 0 12px" id="wgDoneBtn" onclick="wgDone()">✓ Done'+(st.k==='s'?' · '+planned(st).r+(planned(st).w?' × '+planned(st).w:''):'')+'</button>'
       +'<div style="display:flex;gap:8px"><button type="button" style="'+btn+';flex:1" onclick="wgBack()"'+(c.i?'':' disabled')+'>← Back</button><button type="button" style="'+btn+';flex:1" onclick="wgSkip()">Skip →</button></div>'
+      +(st.k==='s'?wgSetRow(x,btn):'')+(pv?wgSetRow(pv,btn,1):'')
       +(nx?'<div style="margin:18px 0 0;color:#9aa3ad;font-size:14px">Up next: <span style="color:#fff">'+esc(nx.k==='s'?wlCore(nx.x.n)+' · set '+(nx.set+1):nx.x.n)+'</span></div>':''); }
   e.innerHTML=h+'</div>';
 }
