@@ -22,7 +22,7 @@ var X=[
    ['xd5','Incline treadmill walk',10,6,0,90,'','',null], ['xd6','Hips + T-spine mobility',5,3,0,90,'','',null] ]
 ];
 X.forEach(function(day){ day.forEach(function(e){ if(e[8]){ var M={m:e[7].split(' ').map(function(g){return g.replace('-',' ');})}; for(var k in e[8]) M[k]=e[8][k]; WL_META[e[0]]=M; } }); });
-function extras(){ var d=wkDay(); return d===undefined?[]:X[d]; }
+function extras(){ var d=wkDay(); return d===undefined?[]:(X[d]||[]); }
 function countFor(t){ return extras().filter(function(e){ return e[5]<=t; }).length; }
 function fixedMin(){ return (wkTan()?8:0)+12+15; }   // tanning, shower, get ready: never part of the session length
 function baseMin(){ var s=0; origBase().forEach(function(x){ if(!/^(wk_tan|wk_shower|wk_ready|wk_add)/.test(x.id)) s+=x.dur; }); return s; }
