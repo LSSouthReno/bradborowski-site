@@ -31,6 +31,9 @@ function setCal(id,q,B,perMin,circ){ var M=WL_META[id]||{m:[]}, big=(M.m||[]).so
 function burn(){
   var P=wkPlan(), s=P.s, items=P.items, B=bw(), perMin=3.5*(B/2.2046)/200, now=P.now;   // cal per MET-minute above rest
   var rate=function(met){ return Math.max(0,met-1)*perMin; };
+  // AMRAP calories follow the rounds actually logged (Dec 29 2026, Brad): each round is ~one round's work at a hard rate, the rest of the clock at an easy one
+  var roundMin=function(x){ return Math.max(2.5,(x.mv.reduce(function(a,m){ return a+(+m.r||0); },0)*4)/60+0.5); };
+  var circCal=function(x,t){ var K=kind(x); if(x.circ.k==='EMOM') return rate(K.met)*t; var n=+(s.rounds||{})[x.id]||0, work=Math.min(t,n*roundMin(x)); return rate(K.met)*work+rate(3.5)*Math.max(0,t-work); };
   var out={done:0,proj:0,aer:0,bw:B}; if(!items.length) return out;
   var S=WB_SESSION(), cm={}; items.forEach(function(x){ if(x.circ) x.mv.forEach(function(m){ cm[m.id]=1; }); });
   Object.keys(S.sets).forEach(function(id){ S.sets[id].forEach(function(q){ out.done+=setCal(id,q,B,perMin,cm[id]); }); });
@@ -42,12 +45,14 @@ function burn(){
   ck.forEach(function(x){ var K=kind(x), t=spentOn(x,s.checks[x.id]); prev=Math.max(prev||0,s.checks[x.id]);
     if(K.k==='0') return; used+=t;
     if(K.k==='d'){ var c=K.per*B*K.mi; out.done+=c; out.aer+=c; return; }
+    if(x.circ){ var nr=+(s.rounds||{})[x.id]||0; if(t<x.dur*0.25) t=nr>0?Math.max(t,nr*roundMin(x)):x.dur;   // checked off afterwards: time from the rounds he logged
+      var cc=circCal(x,t); out.done+=cc; out.aer+=cc; return; }
     if(K.k!=='s'&&t<x.dur*0.25) t=x.dur;               // checked off afterwards in one go: credit the planned time
     var c2=rate(K.met)*t; out.done+=c2; if(K.k!=='s') out.aer+=c2; });
   var rem=P.rem.filter(function(x){ return kind(x).k!=='0'; }), cur=rem[0], open=Math.max(0,E-used), curT=0;
   if(cur&&s.start){ var K=kind(cur); curT=cur.circ&&s.cgo[cur.id]?spentOn(cur,s.stop||now):open;
     if(K.k==='d'){ var c=K.per*B*K.mi*Math.min(1,curT/Math.max(1,cur.dur)); out.done+=c; out.aer+=c; }
-    else { var c3=rate(K.met)*curT; out.done+=c3; if(K.k!=='s') out.aer+=c3; }
+    else { var c3=cur.circ?circCal(cur,curT):rate(K.met)*curT; out.done+=c3; if(K.k!=='s') out.aer+=c3; }
     if(cur.circ&&s.cgo[cur.id]&&open>curT) out.done+=rate(3.5)*(open-curT); }   // milling around before the clock started
   var proj=out.done;
   rem.forEach(function(x,i){ var K=kind(x), left=Math.max(0,x.dur-(i===0?curT:0)), full=x.dur;   // finishing everything = the full planned time, not the hard-out trim
