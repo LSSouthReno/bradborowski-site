@@ -85,7 +85,7 @@ function changed(id){ var s=wkState(); if(id&&!(s.sdone[id])&&!s.checks[id]){ de
 function cur(){ var L=edList(); if(ED>=L.length) ED=0; return L[ED]; }
 function it(k){ return cur().items[k]; }
 window.wpEdit=function(tab){ if(tab!=null) ED=tab; else { var T=wkToday(); var i=edList().indexOf(T); if(i>=0) ED=i; } paint(); };
-function stp(label,fn,val,inc){ return '<span class="wp-st"><span class="wp-k">'+label+'</span><button type="button" class="wp-b" onclick="'+fn+'(-'+inc+')">−</button><b class="mono">'+val+'</b><button type="button" class="wp-b" onclick="'+fn+'('+inc+')">+</button></span>'; }
+function stp(label,fn,val,inc){ return '<span class="wp-st"><span class="wp-k">'+label+'</span><button type="button" class="wp-b" onclick="'+fn+'(-'+inc+')">−</button><input type="text" inputmode="numeric" class="mono wp-v" aria-label="'+label+'" value="'+val+'" style="width:4ch;text-align:center;font-weight:700;background:transparent;color:inherit;border:1px solid #2a323a;border-radius:6px" onfocus="this.select()" onchange="var n=Math.round(parseFloat(this.value));if(isFinite(n))'+fn+'(n-'+val+')"><button type="button" class="wp-b" onclick="'+fn+'('+inc+')">+</button></span>'; }
 function paint(){
   var P=wkPlanGet(), L=edList(), D=cur(), isDay=ED<P.days.length;
   var h='<div class="wp-row" style="margin:0 0 10px"><span class="wp-k">Rest day (a default, never a lock)</span><select class="wp-i" onchange="wpSetRest(this.value);wpEdit()">'+DN.map(function(n,w){ return '<option value="'+w+'"'+(+P.rest===w?' selected':'')+'>'+n+'</option>'; }).join('')+'<option value="-1"'+(+P.rest<0?' selected':'')+'>None</option></select></div>';
