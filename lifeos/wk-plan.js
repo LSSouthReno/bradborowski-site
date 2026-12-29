@@ -76,7 +76,7 @@ window.wpFromPast=function(d){ var S=(WL_CLOUD||{})[d]; if(!S) return;
   var P=wkPlanGet(), t={id:nid('t'),name:name,title:'',from:d,items:fromSession(S)}; P.saved.unshift(t); wkPlanSave(); WKP_DIRTY=1;
   if(setPick('t'+t.id)){ sheetClose(); wkRefresh(true); toast('Loaded '+name+' as today\'s workout'); } else wpPicker(); };
 window.wpTplName=function(id){ var t=wkTpl(id); if(!t) return; var n=prompt('Workout name',t.name); if(n==null||!String(n).trim()) return; t.name=String(n).trim(); wkPlanSave(); WKP_DIRTY=1; wpPicker(); };
-window.wpTplDel=function(id){ var t=wkTpl(id); if(!t||!confirm('Delete the saved workout "'+t.name+'"?')) return; var P=wkPlanGet(); P.saved=P.saved.filter(function(x){ return x.id!==id; }); if(wkPick()==='t'+id) setPick(''); wkPlanSave(); WKP_DIRTY=1; wpPicker(); };
+window.wpTplDel=function(id,fromEd){ var t=wkTpl(id); if(!t||!confirm('Delete the saved workout "'+t.name+'"?')) return; var P=wkPlanGet(); P.saved=P.saved.filter(function(x){ return x.id!==id; }); if(wkPick()==='t'+id) setPick(''); wkPlanSave(); WKP_DIRTY=1; if(fromEd){ ED=0; paint(); } else wpPicker(); };
 
 /* ---- plan editor: every day and saved workout; name, weekday, rest day, exercises (sets, reps, lb, minutes, order) ---- */
 var ED=0;   // tab: 0..days-1 = plan days, then saved workouts
@@ -106,11 +106,11 @@ function paint(){
     else body='<div class="wp-row">'+stp('min','wpN.bind(null,'+k+',\'dur\')',x.dur,1)+'<button type="button" class="wp-b" onclick="wpN('+k+',\'sets\',3)">Make it sets × reps</button></div>';
     return '<div class="wp-card">'+top+body+'</div>'; }).join('');
   h+='<div class="wp-row"><button type="button" class="wp-b pri" style="flex:1" onclick="wpAdd(\'lift\')">+ Exercise</button><button type="button" class="wp-b" style="flex:1" onclick="wpAdd(\'time\')">+ Timed / cardio</button><button type="button" class="wp-b" style="flex:1" onclick="wpAdd(\'circ\')">+ AMRAP / EMOM</button></div>';
-  h+='<div class="wp-row" style="margin-top:14px">'+(isDay?'<button type="button" class="wp-b" style="flex:1" onclick="wpPick(\'d'+ED+'\')">Do this today</button>':'<button type="button" class="wp-b" style="flex:1" onclick="wpPick(\'t'+q(D.id)+'\')">Do this today</button><button type="button" class="wp-b red" onclick="wpTplDel(\''+q(D.id)+'\');wpEdit(0)">Delete</button>')
+  h+='<div class="wp-row" style="margin-top:14px">'+(isDay?'<button type="button" class="wp-b" style="flex:1" onclick="wpPick(\'d'+ED+'\')">Do this today</button>':'<button type="button" class="wp-b" style="flex:1" onclick="wpPick(\'t'+q(D.id)+'\')">Do this today</button><button type="button" class="wp-b red" onclick="wpTplDel(\''+q(D.id)+'\',1)">Delete</button>')
     +'<button type="button" class="wp-b red" onclick="wpReset()">Reset plan</button></div><div class="wp-sub" style="margin-top:8px">Changes save as you go and show on every device.</div>';
   sheet('Edit plan',h);
 }
-window.wpDay=function(f,v){ var D=cur(); if(f==='wd'){ v=+v; if(v>=0){ var P=wkPlanGet(); P.days.forEach(function(o){ if(o!==D&&+o.wd===v) o.wd=-1; }); if(+P.rest===v) P.rest=-1; } }
+window.wpDay=function(f,v){ var D=cur(); if(f==='wd'){ v=+v; if(v>=0){ var P=wkPlanGet(), was=+D.wd; P.days.forEach(function(o){ if(o!==D&&+o.wd===v) o.wd=was>=0?was:-1; }); if(+P.rest===v) P.rest=was>=0?was:-1; } }   // swap with whatever was on that day (a session or the rest day)
   else v=String(v).trim()||(f==='name'?D.name:''); D[f]=v; changed(); paint(); };
 window.wpIt=function(k,f,v){ var x=it(k); x[f]=String(v).trim()||x[f]; delete x.sa; changed(x.id); paint(); };
 window.wpN=function(k,f,d){ var x=it(k), lo=f==='dur'?1:0; x[f]=Math.max(lo,(+x[f]||0)+d); if(f==='sets'&&x.sets>0&&!x.reps) x.reps=5; if(f==='sets'&&x.tier==='cardio'&&x.sets>0) x.tier='core'; if(x.min>x.dur||!x.min) x.min=Math.max(1,Math.ceil(x.dur/2)); delete x.sa; changed(x.id); paint(); };
