@@ -231,7 +231,7 @@ function careBody(){
     else if(!CARE.db) where+=careLoading();
   } else if(n.specs){
     var specs=n.specs.slice(); if(n.hospitalsToo) specs.push('Acute Care Hospital');
-    var list=careFind(specs); var costPill=(n.cost[0]&&/^\$\d+$/.test(n.cost[0].you.split(' ')[0]))?n.cost[0].you.split(' ')[0]:'';
+    var list=careFind(specs); var costPill=(n.id!=='dental'&&n.cost[0]&&/^\$\d+$/.test(n.cost[0].you.split(' ')[0]))?n.cost[0].you.split(' ')[0]:'';
     where+=CARE.db?careList(list,costPill):careLoading();
   }
   where+='</div>';
