@@ -124,8 +124,9 @@ var CARE_NEEDS = [
            {what:'Crowns, bridges, dentures', you:'50% after the deductible', src:'dental:1'},
            {what:'Orthodontics (under 19 only)', you:'50%, $1,500 lifetime', src:'dental:1'},
            {what:'Plan pays at most', you:'$1,500 per person per calendar year', src:'dental:1'} ],
-    extra:[ {name:'Find a network dentist', detail:'myuhc.com → Find a dentist → Employer plans → "National Options PPO 20"', url:'uhcDental', cost:'', why:'in-network rates'} ],
+    extra:[ {name:'Confirm a dentist is in network', detail:'The list below is every dentist in the Carson · Reno · Minden area (public NPI registry); UHC does not publish a downloadable list, so check the one you pick: myuhc.com → Find a dentist → Employer plans → "National Options PPO 20"', url:'uhcDental', cost:'', why:'in-network rates'} ],
     dentist:true,
+    specs:['General Dentistry','Pediatric Dentistry','Orthodontics','Endodontics','Periodontics','Prosthodontics','Oral Surgery (Dental)','Orofacial Pain','Dental Public Health'],
     verify:['Out-of-network dentists are paid at 80/60/35% of the allowable fee and can bill the difference. (dental:1)',
             'Anything likely over $500: ask the dentist for a pre-treatment estimate first. (dental:1)',
             'Carrier shown as UnitedHealthcare Voluntary Options PPO 20 (plan P9058) — confirm against your dental ID card.'] },
@@ -183,7 +184,7 @@ function careCityOk(c){ var set=CARE_CITY_SETS[CARE.city]; return !set||set.inde
 function careFind(specs, q){ if(!CARE.db) return []; q=String(q||'').trim().toLowerCase();
   var out=CARE.db.filter(function(e){ if(!careCityOk(e.city)) return false;
     if(specs&&specs.length&&specs.indexOf(e.specialty)<0) return false;
-    if(q){ var hay=(e.practice+' '+e.specialty+' '+e.address+' '+e.providers.map(function(p){return p.name;}).join(' ')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    if(q){ var hay=(e.practice+' '+e.specialty+' '+(e.section==='Dental'?'dental dentist ':'')+' '+e.address+' '+e.providers.map(function(p){return p.name;}).join(' ')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
     return true; });
   out.sort(function(a,b){ var ra=CARE_CITY_RANK[a.city], rb=CARE_CITY_RANK[b.city]; ra=ra==null?9:ra; rb=rb==null?9:rb; return ra-rb||a.practice.localeCompare(b.practice); });
   return out; }
@@ -194,7 +195,7 @@ function careEntry(e, cost){ var names=e.providers.map(function(p){ return p.nam
     +(e.address?'<div class="fc-opt-sub"><a href="'+careMap(e)+'" target="_blank" rel="noopener">'+esc(e.address)+' ↗</a></div>':'')
     +(names.length?'<details class="fc-names"><summary>'+names.length+' provider'+(names.length===1?'':'s')+'</summary>'+esc(names.join(' · '))+'</details>':'')
     +'</div><div class="fc-opt-side">'+(e.phone?'<a class="ebtn" href="tel:'+esc(e.phone.replace(/\D/g,''))+'">'+esc(e.phone)+'</a>':'')
-    +'<span class="fc-src">Directory p.'+e.page+'</span></div></div>'; }
+    +'<span class="fc-src">'+(e.page?'Directory p.'+e.page:'NPI registry · confirm network')+'</span></div></div>'; }
 function careExtra(x){ var k=careKv(); var detail=x.detail==='pcp'?(k.pcp?esc(k.pcp):'<span style="color:var(--amber)">no PCP on file — add key pcp on the Health tab</span>'):esc(x.detail);
   var url=x.url?CARE_PLAN.links[x.url]:'';
   return '<div class="fc-opt fc-extra"><div class="fc-opt-main"><b>'+esc(x.name)+'</b>'+(x.cost?'<span class="fc-cost-pill">'+esc(x.cost)+'</span>':'')+'<div class="fc-opt-sub">'+detail+(x.why?' · <em>'+esc(x.why)+'</em>':'')+'</div></div>'
