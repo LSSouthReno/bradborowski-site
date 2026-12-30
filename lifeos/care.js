@@ -223,7 +223,8 @@ function careBody(){
   var where='<div class="fc-col"><div class="section-title">Where to go (in network)</div>';
   if(n.extra) where+=n.extra.map(careExtra).join('');
   if(n.pcp) where+=carePcpEntry();
-  if(n.dentist){ var k=careKv(); where+='<div class="fc-opt fc-extra"><div class="fc-opt-main"><b>Your dentist</b><div class="fc-opt-sub">'+(k.dentist?esc(k.dentist):'<span style="color:var(--amber)">none on file — pick one from the PPO 20 network and add key dentist on the Health tab</span>')+'</div></div></div>'; }
+  if(n.dentist){ var k=careKv(); where+='<div class="fc-opt fc-extra"><div class="fc-opt-main"><b>Your dentist</b><div class="fc-opt-sub">'+(k.dentist?esc(k.dentist):'<span style="color:var(--amber)">none on file — search the PPO 20 network below and tap Set as my dentist</span>')+'</div></div></div>'; }
+  if(n.dentist) where+=careDentalBox();
   if(n.eyeDoctor){ var k2=careKv(); where+='<div class="fc-opt fc-extra"><div class="fc-opt-main"><b>Your eye doctor</b><div class="fc-opt-sub">'+(k2.eye?esc(k2.eye)+' — confirm VSP Signature':'<span style="color:var(--amber)">none on file</span>')+'</div></div></div>'; }
   if(n.specs==='picker'){
     var sp=careSpecialties(); where+='<select class="fc-sel" onchange="careSpec(this.value)"><option value="">Choose a specialty…</option>'+sp.map(function(s){ return '<option'+(CARE.spec===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('')+'</select>';
@@ -255,3 +256,43 @@ function careGo(id){ CARE.need=id; CARE.q=''; var q=document.getElementById('fcQ
 function careQ(v){ CARE.q=v; clearTimeout(CARE.t); CARE.t=setTimeout(function(){ if(!CARE.db) careLoad(); careRefresh(); }, 180); }
 function careCity(v){ CARE.city=v; careRefresh(); }
 function careSpec(v){ CARE.spec=v; careRefresh(); }
+
+/* ---------- dental: searchable National Options PPO 20 directory (data in care-dental.js, pulled from UHC's own directory) ---------- */
+var CARE_D = { q:'', spec:'', n:25 };
+function careDRows(){ return (typeof CARE_DENTAL!=='undefined'&&CARE_DENTAL.rows)||[]; }
+function careDFind(){ var q=String(CARE_D.q||'').toLowerCase().trim().split(/\s+/).filter(Boolean), digits=String(CARE_D.q||'').replace(/\D/g,'');
+  var out=careDRows().filter(function(r){ if(CARE_D.spec&&r[2]!==CARE_D.spec) return false;
+    if(!q.length){ return careCityOk(r[4]); }
+    var hay=(r[0]+' '+r[1]+' '+r[2]+' '+r[3]+' '+r[4]+' '+r[5]+' '+r[6]).toLowerCase();
+    return q.every(function(t){ return hay.indexOf(t)>=0; }); });   // typing a name, city, zip or specialty searches the whole network; the Area picker only filters the empty-search browse
+  var rank=function(r){ var x=CARE_CITY_RANK[r[4]]; return x==null?9:x; };
+  out.sort(function(a,b){ return rank(a)-rank(b)||a[1].localeCompare(b[1])||a[0].localeCompare(b[0]); });
+  return out; }
+function careDSpecs(){ var m={}; careDRows().forEach(function(r){ m[r[2]]=1; }); return Object.keys(m).sort(); }
+function careDEntry(r, i){ var mine=careKv().dentist||'', isMine=mine&&mine.toLowerCase().indexOf(r[0].toLowerCase())>=0;
+  var map='https://maps.apple.com/?q='+encodeURIComponent(r[1]+', '+r[3]+', '+r[4]+', NV '+r[5]);
+  return '<div class="fc-opt"><div class="fc-opt-main"><b>'+esc(r[0])+'</b>'+(isMine?'<span class="fc-cost-pill">your dentist</span>':'')
+    +'<div class="fc-opt-sub">'+esc(r[1])+' · '+esc(r[2])+(r[7]?'':' · not accepting new patients')+'</div>'
+    +'<div class="fc-opt-sub"><a href="'+map+'" target="_blank" rel="noopener">'+esc(r[3])+', '+esc(r[4])+' '+esc(r[5])+' ↗</a></div></div>'
+    +'<div class="fc-opt-side">'+(r[6]?'<a class="ebtn" href="tel:'+esc(r[6].replace(/\D/g,''))+'">'+esc(r[6])+'</a>':'')
+    +(isMine?'':'<button class="ebtn pri" onclick="careSetDentist('+i+')">Set as my dentist</button>')+'</div></div>'; }
+function careDList(){ var list=careDFind(); CARE_D.cur=list; var show=list.slice(0,CARE_D.n);
+  return '<div class="fc-opt-sub" style="margin:6px 0">'+list.length+' in-network dentist'+(list.length===1?'':'s')+(CARE_D.q?' for “'+esc(CARE_D.q)+'”':' in the area selected above')+(CARE_D.spec?' · '+esc(CARE_D.spec):'')+'</div>'
+    +(show.length?show.map(function(r,i){ return careDEntry(r,i); }).join(''):'<div class="empty">No match — try a last name, a city, or a 5-digit zip.</div>')
+    +(list.length>show.length?'<button class="ebtn" style="margin:8px 0" onclick="careDMore()">Show '+Math.min(25,list.length-show.length)+' more ('+(list.length-show.length)+' left)</button>':''); }
+function careDentalBox(){ var rows=careDRows(); if(!rows.length) return '<div class="empty">Dentist directory is loading…</div>';
+  return '<div class="section-title" style="margin-top:10px">Find a PPO 20 network dentist</div>'
+    +'<div class="fc-tools" style="flex-wrap:wrap;min-width:0"><input id="fcdQ" type="search" aria-label="Search in-network dentists" style="flex:1 1 180px" placeholder="Name, practice, city or zip…" value="'+esc(CARE_D.q)+'" oninput="careDQ(this.value)">'
+    +'<select id="fcdS" class="fc-sel" style="width:auto;margin:0" aria-label="Dental specialty" onchange="careDSpec(this.value)"><option value="">All specialties</option>'+careDSpecs().map(function(s){ return '<option'+(CARE_D.spec===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('')+'</select></div>'
+    +'<div id="fcdList">'+careDList()+'</div>'
+    +'<div class="fc-opt-sub" style="margin-top:6px">UnitedHealthcare directory, National Options PPO 20, pulled '+esc(CARE_DENTAL.asof)+'. Listings change — confirm with the office that they take PPO 20 before booking.</div>'; }
+function careDRefresh(){ var l=document.getElementById('fcdList'); if(l) l.innerHTML=careDList(); }
+function careDQ(v){ CARE_D.q=v; CARE_D.n=25; clearTimeout(CARE_D.t); CARE_D.t=setTimeout(careDRefresh,150); }
+function careDSpec(v){ CARE_D.spec=v; CARE_D.n=25; careDRefresh(); }
+function careDMore(){ CARE_D.n+=25; careDRefresh(); }
+function careSetDentist(i){ var r=(CARE_D.cur||[])[i]; if(!r) return; var val=r[0]+' — '+r[1]+' · '+r[3]+', '+r[4]+(r[6]?' · '+r[6]:'');
+  var H=(DATA&&DATA.Health); if(H&&!Array.isArray(H)) H.dentist=val; else if(DATA){ DATA.Health=Object.assign({},H||{},{dentist:val}); }
+  try{ localStorage.setItem(LS_DATA, JSON.stringify({data:DATA, updated:new Date().toISOString()})); }catch(e){}
+  careRefresh();
+  apiWrite({action:'setkv',tab:'Health',row:JSON.stringify({dentist:val})}).then(function(res){ if(res&&res.ok===false) throw new Error('x'); toast('Saved '+r[0]+' as your dentist.'); })
+    .catch(function(){ toast('Couldn’t save the dentist — check your connection and tap again.'); }); }
