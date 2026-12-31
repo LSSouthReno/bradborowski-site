@@ -122,7 +122,7 @@
     var y=el.scrollTop; el.innerHTML='<div class="fdr-in">'+h+'</div>'; el.scrollTop=y;
   }
   /* repaint the drill whenever the hub repaints (saves, refreshes); close the editor after a save */
-  var _paint=window.finPaint; window.finPaint=function(){ _paint.apply(this,arguments); if(DR.on){ if(FIN.open===null&&DR.open&&!FIN.busy&&/✓/.test(FIN.msg||'')) DR.open=null; drPaint(); } };
+  var _paint=window.finPaint; window.finPaint=function(){ _paint.apply(this,arguments); if(DR.on){ if(FIN.open===null&&DR.open&&!FIN.busy&&FIN.msg) DR.open=null; drPaint(); } };
   window.finDrillState=function(){ var n=cur(); if(!n) return null; var b=build(n); return {title:b.title,month:n.month,target:Math.round(b.target*100)/100,txSum:Math.round(b.sum*100)/100,gap:b.gap,shown:Math.round((b.sum+b.gap)*100)/100,count:b.list.length}; };
   window.finDrillBuild=function(n){ var b=build(n); return {target:Math.round(b.target*100)/100,txSum:Math.round(b.sum*100)/100,gap:b.gap,count:b.list.length}; };
 
