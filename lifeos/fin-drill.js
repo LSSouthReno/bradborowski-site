@@ -62,7 +62,7 @@
     else if(n.kind==='var') list=budRows(m).filter(function(r){ return r.category_type==='expense'&&String(r.variability).replace(/[- ]/g,'_')===n.key; }).map(function(r){ return r.category; });
     else if(n.kind==='type'){ if(n.src==='cash'){ var c=cashCats(m); list=Object.keys(c).filter(function(k){ return (catType(k)==='income')===(n.key==='income'); }); }
       else { list=budRows(m).filter(function(r){ return r.category_type===n.key; }).map(function(r){ return r.category; });
-        if(!list.length) ix().catList.forEach(function(c){ if(c.type===n.key) list.push(c.name); }); } }
+        if(!list.length||live(m)) ix().catList.forEach(function(c){ if(c.type===n.key&&list.indexOf(c.name)<0) list.push(c.name); }); } }   // live months: every category counts (e.g. Interest has no budget line), matching the tile
     return list;
   }
   function build(n){
