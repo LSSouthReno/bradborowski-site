@@ -2,8 +2,8 @@
    Every budget line, group header, Fixed / Flexible / Non-monthly bucket, the Income and Spent tiles, Cash flow category/merchant rows and the
    Dashboard spending bars open a full-screen list of the transactions behind that number for the month (by day), with back, month switcher and
    tap-through to the normal transaction editor (category, note, tags, split). It hooks the hub's rendered rows from outside (class names .fh-brow,
-   .fh-gh, .fh-tiles) so the hub's own render functions stay untouched. The list total always equals the line's figure: when Monarch counts
-   transactions it won't share with Atlas (banks it links through Finicity), the gap is one labelled row, never silently dropped.
+   .fh-gh, .fh-tiles) so the hub's own render functions stay untouched. The list total always equals the line's figure: for months before
+   the banks were linked directly (before Oct 2026) any difference from the recorded figure is one labelled row, never silently dropped.
    No data lives in this file; everything comes from the 'finances' feed (FIN.d). */
 (function(){
   if(typeof FIN==='undefined') return;
@@ -45,7 +45,11 @@
   function txs(m,test){ return ix().tx.map(finT).filter(function(t){ return mk(t.date)===mk(m)&&!t.hide&&test(t); }).sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(Math.abs(b.amt)-Math.abs(a.amt)); }); }
   function signed(t,inc){ return inc?t.amt:-t.amt; }
   /* the figure a category shows on the screen it was tapped from */
+  /* Dec 31: months from Oct 2026 are worked out from the transactions themselves (Plaid), so the list IS the figure; a category just moved on the page
+     shows in its new line at once instead of leaving a stale total behind. Older months keep the recorded figure. */
+  function live(m){ return String(m)>='2026-10'; }
   function catTarget(name,m,src){
+    if(live(m)) return null;
     if(src==='cash'){ var c=cashCats(m); return name in c?c[name]:null; }
     var r=budRows(m).filter(function(x){ return x.category===name; })[0]; if(r) return r.actual_amount||0;
     var c2=cashCats(m); return name in c2?c2[name]:null;
@@ -71,10 +75,10 @@
       cats=names.map(function(c){ var tl=txs(n.month,function(t){ return t.cat===c; }), s=tl.reduce(function(a,t){ return a+signed(t,inc); },0), tg=catTarget(c,n.month,n.src); return {name:c,amt:tg==null?s:tg,tx:s}; }).filter(function(c){ return Math.abs(c.amt)>=0.005||Math.abs(c.tx)>=0.005; }).sort(function(a,b){ return b.amt-a.amt; });
       var set={}; names.forEach(function(c){ set[c]=1; }); list=txs(n.month,function(t){ return set[t.cat]; });
       target=cats.reduce(function(s,c){ return s+c.amt; },0);
-      if(n.kind==='type'&&n.src!=='cash'){ var tt=budTot(n.month), tv=inc?tt.actual_income:tt.actual_expenses; if(tv!=null) target=tv; }
+      if(n.kind==='type'&&n.src!=='cash'){ var tt=budTot(n.month), tv=inc?tt.actual_income:tt.actual_expenses; if(tv!=null&&!live(n.month)) target=tv; }
       var pl=0; if(n.src!=='cash') budRows(n.month).forEach(function(r){ if(names.indexOf(r.category)>=0) pl+=r.budget_amount||0; }); if(pl) sub=(inc?'received':'spent')+' of '+fm(pl)+' budget'; }
     var sum=list.reduce(function(s,t){ return s+signed(t,inc); },0);
-    if(target==null) target=sum;
+    if(target==null||live(n.month)) target=sum;
     return {title:title,inc:inc,list:list,cats:cats,sum:sum,target:target,gap:Math.round((target-sum)*100)/100,sub:sub};
   }
   /* ---- open / close ---- */
@@ -116,8 +120,8 @@
     var flush=function(){ if(buf) out+='<div class="fh-dh"><b>'+esc(dayLong(curD))+'</b><span>'+fm(ds,1)+'</span></div>'+buf; buf=''; ds=0; };
     b.list.forEach(function(t){ if(t.date!==curD){ flush(); curD=t.date; } ds+=signed(t,b.inc); buf+=txRow(t,b.inc); }); flush();
     h+=out||'<div class="empty">No transactions Atlas can see for this in '+fMon(n.month)+'.</div>';
-    if(Math.abs(b.gap)>=0.01){ var hb=(FIN.d.hiddenBanks||[]).join(', ');
-      h+='<div class="fdr-gap"><span><b>Counted by Monarch, not shared with Atlas</b><small>Monarch includes this in the total but leaves the transactions out of what it shares'+(hb?' (it says it leaves out '+esc(hb)+', which it connects through Finicity)':'')+'. Moving that bank to another connection in Monarch\u2019s settings would list each one here.</small></span><span class="a">'+fm(b.gap,1)+'</span></div>'; }
+    if(Math.abs(b.gap)>=0.01){ 
+      h+='<div class="fdr-gap"><span><b>From your older records</b><small>This month was recorded before your banks were linked directly, so not every transaction behind it is listed here.</small></span><span class="a">'+fm(b.gap,1)+'</span></div>'; }
     h+='<div class="fdr-tot"><span>Total</span><span>'+fm(b.sum+b.gap,1)+'</span></div>';
     var y=el.scrollTop; el.innerHTML='<div class="fdr-in">'+h+'</div>'; el.scrollTop=y;
   }
