@@ -63,203 +63,150 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .pick{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:34px 16px;font:800 clamp(22px,4vw,32px) 'Montserrat',sans-serif;color:var(--ink);cursor:pointer;transition:.2s}
 .pick small{display:block;font:500 12px 'Montserrat';color:var(--mute);margin-top:8px}
 .pick:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 26px rgba(156,122,38,.18)}
-/* summary */
-.sum{max-width:860px;margin:0 auto;padding:40px 22px 120px}
-.sum .hero{text-align:center;padding:30px 0 20px;border-bottom:3px solid var(--gold);margin-bottom:10px}
-.sum .word{font-size:clamp(50px,13vw,110px);font-weight:800;color:var(--bronze);letter-spacing:-.02em;line-height:1;margin:14px 0}
-.sgroup{margin-top:34px;break-inside:avoid}
-.sgroup h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.qa{padding:12px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
-.qa .q{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
-.qa .a{font-size:16px;font-weight:600;line-height:1.5;white-space:pre-wrap}
-.qa .a.empty{color:#b9ab94;font-weight:400;font-style:italic}
-.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:40px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:40px;font-weight:600;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+
+.area{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,var(--gold),var(--bronze));padding:5px 12px;border-radius:30px;margin-bottom:16px}
+.talk{margin-top:14px;background:#f3e9d2;border-left:4px solid var(--gold);border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.45;color:var(--ink)}
+.talk b{color:var(--bronze)}
+.hint{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.45}
+.f{margin-top:16px}
+.f label{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);margin-bottom:6px}
+.f input,.f textarea{margin-top:0;font:500 17px 'Montserrat',sans-serif;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);min-height:0;width:100%;color:var(--ink);outline:none}
+.f textarea{min-height:104px;line-height:1.5}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.f2{grid-template-columns:1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:700 14px 'Montserrat';border:2px solid var(--line);background:var(--card);border-radius:30px;padding:10px 20px;cursor:pointer;color:var(--ink)}
+.chip.on{background:linear-gradient(135deg,#f3e3b3,#ecd08a);border-color:var(--bronze)}
+details.own{margin-top:18px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px}
+details.own summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--bronze);letter-spacing:.04em}
+details.own .f2{margin-top:6px}
+.sum{max-width:880px;margin:0 auto;padding:40px 22px 130px}
+.sum .hero{text-align:center;padding:24px 0 22px;border-bottom:3px solid var(--gold)}
+.sum .word{font-size:clamp(46px,12vw,96px);font-weight:800;color:var(--bronze);letter-spacing:-.02em;line-height:1;margin:12px 0;text-transform:capitalize}
+.sgroup{margin-top:30px;break-inside:avoid}
+.sgroup h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.goal{padding:14px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+.goal .g{font-size:17px;font-weight:700;line-height:1.35}
+.goal .m{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:6px;font-weight:500}
+.goal .m b{color:var(--bronze);font-weight:700}
+.goal .t{font-size:13px;margin-top:6px;color:var(--mute);font-style:italic}
+.empty{color:#b9ab94;font-weight:400;font-style:italic}
+.refl{padding:12px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+.refl .q{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.refl .a{font-size:15px;font-weight:600;line-height:1.5;white-space:pre-wrap}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:36px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:40px;font-weight:600;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9;text-align:center;max-width:90vw}
 .toast.show{opacity:1}
-@media print{body{background:#fff}.top,.nav,.acts,.toast{display:none!important}.sum{padding:0}.qa .a{font-size:13px}@page{margin:16mm}}
+@media print{body{background:#fff}.top,.nav,.acts,.toast{display:none!important}.sum{padding:0}main{padding:0!important;display:block}.sum .word{font-size:56px}@page{margin:14mm}}
 </style>
+
 </head>
 <body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <script>
-const S=[
- {id:'intro',t:'Welcome'},
- {id:'review',t:'Year in review'},{id:'faith',t:'Faith & family'},{id:'marriage',t:'Marriage & together time'},
- {id:'money',t:'Money'},{id:'work',t:'Work & calling'},{id:'fly',t:'Flying'},{id:'health',t:'Health & training'},
- {id:'learn',t:'Learning'},{id:'fun',t:'Fun & adventure'},{id:'home',t:'Home'},{id:'word',t:'2027'}
-];
+const A={work:'Work & calling',fly:'Flying',health:'Health',marriage:'Marriage & rest',money:'Money',dream:'Dream big'};
+const SECT=['dream','work','fly','health','marriage','money'];
+// r = reflection (creative). p = planning (goal, by, step, owner).
 const Q=[
- {i:'review',big:"Let's look back before we look forward.",line:"Grab a coffee. Be honest, be generous with yourself, and have fun with it."},
- {s:'review',k:'wins',type:'long',q:'What were your biggest wins of 2026?',ph:'The things you are proud of...'},
- {s:'review',k:'hard',type:'long',q:'What was the hardest thing you walked through this year?',ph:'It is okay to be real here.'},
- {s:'review',k:'surprise',type:'long',q:'What surprised you most in 2026?',ph:'Good or bad, expected or not.'},
- {s:'review',k:'rate',type:'slider',q:'How would you rate 2026 overall?',min:1,max:10,lo:'Rough',hi:'Best year ever',labels:{1:'Survived it',4:'Mixed bag',7:'Pretty great',10:'Unforgettable'}},
- {s:'review',k:'grateful',type:'text',q:'One thing you are most grateful for from this year?',ph:'A person, a moment, a gift...'},
- {s:'review',k:'letgo',type:'text',q:'What are you ready to leave behind in 2026?',ph:'A habit, a worry, a grudge...'},
+ {a:'dream',t:'r',k:'r1',q:'What were we most proud of in 2026, together?',ph:'The wins big and small. Brag on each other a little.',talk:'Take turns. Each of you name one win for the other person first.'},
+ {a:'dream',t:'r',k:'r2',q:'What is one hard thing 2026 taught us?',ph:'A lesson we are taking with us, not a weight we are carrying.',talk:'What did we learn about each other when it got tough?'},
+ {a:'dream',t:'r',k:'r3',q:"It is December 31, 2027 and this was our best year yet. What happened?",ph:'Paint the picture. Where are we, who is with us, what did we do?',talk:'Close your eyes for a minute, then each describe one scene you saw.'},
+ {a:'dream',t:'r',k:'r4',q:'What do we want to be known for as a couple and a family?',ph:'Three words, or a sentence. Hospitable? Brave? Generous?',talk:'Would our friends say this about us today? What would move us closer?'},
+ {a:'dream',t:'r',k:'r5',q:'Our ONE WORD for 2027 (and a short prayer to go with it)',ph:'One word, then a line of prayer or hope.',word:1,talk:'Each pick a word on your own first, then reveal at the same time. Pick one together.'},
 
- {i:'faith',big:"Everything else grows from here.",line:"Roots first. Strong roots mean a strong tree."},
- {s:'faith',k:'walk',type:'slider',q:'How close does your walk with God feel right now?',min:1,max:10,lo:'Distant',hi:'Right beside me',labels:{1:'Dry season',5:'Steady',8:'Growing',10:'On fire'}},
- {s:'faith',k:'rhythm',type:'multi',q:'Which rhythms do you want in 2027?',opts:['Daily time in the Word','Daily prayer','Weekly Sabbath, protected','Scripture memory','Journaling','Fasting now and then','Reading a book on theology or biography','Serving someone outside church']},
- {s:'faith',k:'read',type:'text',q:'What is one book of the Bible you want to really dig into?',ph:'Romans? Psalms? Something surprising?'},
- {s:'faith',k:'family',type:'long',q:'How do you want to shepherd your family spiritually this year?',ph:'Family worship, prayer at dinner, one-on-one time...'},
- {s:'faith',k:'wyr1',type:'wyr',q:'Would you rather...',a:'Spend a quiet morning in prayer on a mountain trail',b:'Lead a lively family worship night in the living room'},
+ {a:'work',t:'p',k:'p1',q:"Brad's church role: what is the ONE big outcome we want at Living Stones South Reno by year end?",goal:'e.g. Building project funded and ready to move; All In pledges at a set number',by:'e.g. Sept 30, 2027',step:'e.g. Block two hours every Thursday for the building work',hint:'Think building project, All In, staff health, and systems.',talk:'What will it cost us at home? Agree on the boundaries (late nights, weekends) now.',owner:'Brad'},
+ {a:'work',t:'p',k:'p2',q:'What will Brad stop, delegate or say no to so he has margin?',goal:'e.g. Hand off 3 recurring tasks; no more than 2 evening meetings a week',by:'e.g. Feb 28',step:'e.g. List the tasks and pick who takes each',talk:'Chelsea, what should Brad say no to that you see him carrying?',owner:'Brad'},
+ {a:'work',t:'p',k:'p3',q:"Chelsea's work: what is the goal for her ground-instruction business?",goal:'e.g. 12 students enrolled, $X a month, one new course',by:'e.g. June 30',step:'e.g. Post the new course and email past students',talk:'What would make her work easier or more fun? What can Brad take off her plate?',owner:'Chelsea'},
 
- {i:'marriage',big:"The two of you are the team.",line:"Dream together, laugh together. This section is the fun one."},
- {s:'marriage',k:'mstate',type:'slider',q:'How is your marriage feeling these days?',min:1,max:10,lo:'Needs attention',hi:'Thriving',labels:{1:'Running on fumes',5:'Solid, could be sweeter',8:'Really good',10:'Honeymoon vibes'}},
- {s:'marriage',k:'date',type:'single',q:'How often should we have a real date night?',opts:['Weekly','Every two weeks','Monthly','Whenever we can swing it (let us be intentional)']},
- {s:'marriage',k:'datetype',type:'multi',q:'What kind of time together fills your tank?',opts:['Long dinners','Hikes and drives','Fishing or hunting trips','Movie nights','Serving together','Weekend getaways','Deep conversations','Just being home, no agenda']},
- {s:'marriage',k:'wyr2',type:'wyr',q:'Would you rather...',a:'A surprise weekend away, no plans',b:'A perfectly planned trip with a full itinerary'},
- {s:'marriage',k:'need',type:'long',q:'What is one thing that would make our marriage stronger this year?',ph:'Something you could ask for, or offer.'},
- {s:'marriage',k:'thanks',type:'long',q:'Write one thing you love and admire about your spouse.',ph:'They will read this. Make it count.'},
+ {a:'fly',t:'p',k:'p4',q:"Brad's Maule checkride: hours, date and budget",goal:'e.g. Hit 60 hours and pass the checkride; budget about $X for lessons plus the DPE fee',by:'e.g. Checkride by Aug 31',step:'e.g. Book Jeremy for two lessons a month, starting this month',hint:'The tracker targets about 60 hours, and the written test is already passed.',talk:'What is the honest pace we can afford in time and money? Pick a date we can both cheer for.',owner:'Brad'},
+ {a:'fly',t:'p',k:'p5',q:'Chelsea as pilot and ground instructor: what is her flying goal?',goal:'e.g. Fly a set number of hours as PIC, start the next rating, or teach Brad one ground lesson a month',by:'e.g. Dec 31',step:'e.g. Schedule her first flight of the year in the Maule',talk:'How can we use the plane to help each other learn?',owner:'Chelsea'},
+ {a:'fly',t:'p',k:'p6',q:'Where do we fly the Maule together this year?',goal:'e.g. Two fly-in breakfasts and one overnight trip to a backcountry strip',by:'e.g. First trip by May',step:'e.g. Pick the destination and check weather windows',talk:'Dream destination first, then the practical version.',owner:'Both'},
 
- {i:'money',big:"Steward it well, hold it loosely.",line:"Themes and priorities only here. Nothing private belongs on this page."},
- {s:'money',k:'peace',type:'slider',q:'How do you feel about our finances right now?',min:1,max:10,lo:'Stressed',hi:'At peace',labels:{1:'Anxious',5:'Okay',8:'Confident',10:'Total peace'}},
- {s:'money',k:'mpri',type:'multi',q:'What should our money work toward in 2027?',opts:['Generous giving beyond the tithe','Building reserves','Paying debt down faster','The new church building, All In','Rental house in Winnemucca','A vehicle decision','Travel and experiences','Investing for the long term']},
- {s:'money',k:'car',type:'wyr',q:'Vehicle decision. Would you rather...',a:'Make the move to the Tesla',b:'Keep driving the Tacoma and let it run'},
- {s:'money',k:'lahontan',type:'single',q:'The Lahontan property. Where is your gut?',opts:['Keep it, it is a long-term hold','Sell it and put the cash to work','Still not sure, let us pray and decide by a date','I need more information first']},
- {s:'money',k:'rental',type:'single',q:'The Winnemucca rental house. What is the move?',opts:['Keep as is','Keep and improve it','Sell when the timing is right','Talk it through together']},
- {s:'money',k:'allin',type:'long',q:'How do you want to be part of the church\'s new building journey, and All In, this year?',ph:'Giving, praying, serving, inviting...'},
- {s:'money',k:'moneyvision',type:'text',q:'In one sentence, what does financial health look like at the end of 2027?',ph:'Finish this: By December we will...'},
+ {a:'health',t:'p',k:'p7',q:'Lifting: how many days a week, and what strength targets?',goal:'e.g. 4 lifting days a week; a set bench, squat and deadlift number',by:'e.g. Tested on June 1 and Dec 1',step:'e.g. Put the four sessions on the calendar as appointments',hint:'Home gym has one rack, so plan your training times around it.',talk:'Can we train together some days? What time works for both of us?',owner:'Both'},
+ {a:'health',t:'p',k:'p8',q:'Whoop, sleep, weight and food habits: what numbers do we want?',goal:'e.g. 7.5 hours of sleep average; Whoop recovery above 65%; down X lb; log food 6 days a week',by:'e.g. Check every month, goal by Sept 1',step:'e.g. Set a bedtime alarm and a Sunday weigh-in',talk:'What habit would help us both? Pick one to do together.',owner:'Both'},
 
- {i:'work',big:"Called, not just employed.",line:"What does faithful, fruitful work look like this year?"},
- {s:'work',k:'wfeel',type:'slider',q:'How energized are you by your work right now?',min:1,max:10,lo:'Drained',hi:'Fired up',labels:{1:'Running on empty',5:'Steady',8:'Energized',10:'Living the calling'}},
- {s:'work',k:'wfocus',type:'multi',q:'Where should the focus be at Living Stones South Reno?',opts:['Building project progress','Staff health and growth','Systems and simplicity','Raising up leaders','Financial stewardship','Serving teams and volunteers','Reaching new families','Protecting margin and rest']},
- {s:'work',k:'wdo',type:'long',q:'What is one thing you want to do better at work this year?',ph:'A habit, a boundary, a skill...'},
- {s:'work',k:'wstop',type:'text',q:'What is one thing you want to stop doing, delegate, or say no to?',ph:'Be brave.'},
+ {a:'marriage',t:'p',k:'p9',q:'Our rhythms: date nights and our Saturday Sabbath',goal:'e.g. A real date every two weeks; Saturday Sabbath protected at least 3 weekends a month',by:'e.g. Start this month, review quarterly',step:'e.g. Book the next three date nights now',talk:'What does a perfect Sabbath look like for each of us? What makes a date feel special?',owner:'Both'},
+ {a:'marriage',t:'p',k:'p10',q:'Trips and adventures together: what are we booking?',goal:'e.g. One big trip and three small getaways (fishing, hunting or a weekend away)',by:'e.g. Big trip in the summer',step:'e.g. Pick dates and put a hold on both calendars',hint:'Alaska with Radiant is in January. What else do we want?',talk:'Each pick one trip. What is the one that makes us both say yes?',owner:'Both'},
 
- {i:'fly',big:"Eyes up.",line:"Student pilot in the Maule. Time to chart the course."},
- {s:'fly',k:'fly',type:'single',q:'When do you want the checkride done?',opts:['By spring','By summer','By fall','By the end of 2027','Enjoy the journey, no deadline']},
- {s:'fly',k:'flyhrs',type:'slider',q:'How often do you want to fly?',min:0,max:8,lo:'Rarely',hi:'Constantly',labels:{0:'Not this year',2:'Twice a month',4:'Weekly',8:'Every chance'},unit:'flights / month'},
- {s:'fly',k:'flytrip',type:'text',q:'Dream destination once you are licensed?',ph:'A grass strip, a lake, a friend...'},
-
- {i:'health',big:"Strong body, steady mind.",line:"Lifting, Whoop, and sleep. Small and steady beats big and brief."},
- {s:'health',k:'hstate',type:'slider',q:'How do you feel physically right now?',min:1,max:10,lo:'Worn down',hi:'Strong',labels:{1:'Rough',5:'Okay',8:'Strong',10:'Peak'}},
- {s:'health',k:'lift',type:'slider',q:'How many training days per week feels right?',min:0,max:7,lo:'Rest',hi:'Every day',labels:{0:'Zero',3:'Three',4:'Four',5:'Five',7:'Daily'},unit:'days / week'},
- {s:'health',k:'hgoal',type:'multi',q:'What are your health goals?',opts:['Hit a strength number','Better Whoop recovery','Sleep 7.5+ hours','Eat on purpose','Lose a few pounds','Mobility and injury-free','Run or conditioning goal','Train together as a couple']},
- {s:'health',k:'wyr3',type:'wyr',q:'Would you rather...',a:'A 5am lift before the house wakes up',b:'An evening session with music up loud'},
-
- {i:'learn',big:"A curious mind stays young.",line:"German and Spanish await. Even ten minutes a day adds up."},
- {s:'learn',k:'lang',type:'multi',q:'Which languages will you work on?',opts:['German','Spanish','Both','Neither this year']},
- {s:'learn',k:'langgoal',type:'text',q:'What is a realistic language goal for 2027?',ph:'Hold a 5-minute conversation, read a chapter...'},
- {s:'learn',k:'langmin',type:'slider',q:'How many minutes a day can you commit?',min:0,max:60,lo:'None',hi:'An hour',labels:{0:'Not yet',10:'Ten',20:'Twenty',30:'Thirty',60:'An hour'},unit:'min / day',step:5},
- {s:'learn',k:'books',type:'slider',q:'How many books will you read?',min:0,max:50,lo:'Zero',hi:'Bookworm',labels:{0:'None',12:'One a month',24:'Two a month',50:'Fifty'},unit:'books'},
-
- {i:'fun',big:"Make memories on purpose.",line:"Alaska, rivers, ridgelines. Life is meant to be enjoyed."},
- {s:'fun',k:'adv',type:'multi',q:'Which adventures are calling in 2027?',opts:['Alaska trip','Fly-fishing','Elk or deer hunting','Backpacking','Camping with the family','Road trip','A new state or country','Learn a new outdoor skill']},
- {s:'fun',k:'wyr4',type:'wyr',q:'Would you rather...',a:'Fish a quiet river at dawn',b:'Glass an alpine basin for elk at sunrise'},
- {s:'fun',k:'wyr5',type:'wyr',q:'Would you rather...',a:'One big epic trip',b:'Four smaller adventures, one each season'},
- {s:'fun',k:'bucket',type:'long',q:'Name one adventure you want to have before the year ends.',ph:'Go big.'},
-
- {i:'home',big:"Where life happens.",line:"Home should be a place that refills you."},
- {s:'home',k:'hproj',type:'multi',q:'What should we tackle around the house?',opts:['Declutter and simplify','Yard and garden','Garage or gym upgrades','Paint or refresh rooms','Organize the paperwork','Make a guest-ready space','Host more people','Nothing, just enjoy it']},
- {s:'home',k:'hosp',type:'single',q:'How often do we want people in our home?',opts:['Weekly','A couple times a month','Monthly','Seasonally, big gatherings']},
- {s:'home',k:'hfeel',type:'text',q:'How do you want our home to feel?',ph:'Three words...'},
-
- {i:'word',big:"Now pull it all together.",line:"One word. Three goals. First steps. This is the heart of the year."},
- {s:'word',k:'oneword',type:'word',q:'Your ONE WORD for 2027',ph:'Type one word...'},
- {s:'word',k:'g1',type:'text',q:'Goal #1 for 2027',ph:'The most important thing...'},
- {s:'word',k:'g1s',type:'text',q:'Goal #1: What is the very first step, and when?',ph:'Something you can do this week.'},
- {s:'word',k:'g2',type:'text',q:'Goal #2 for 2027',ph:'What else matters?'},
- {s:'word',k:'g2s',type:'text',q:'Goal #2: First step, and when?',ph:'Something you can do this month.'},
- {s:'word',k:'g3',type:'text',q:'Goal #3 for 2027',ph:'One more, and then you are done.'},
- {s:'word',k:'g3s',type:'text',q:'Goal #3: First step, and when?',ph:'Make it small and doable.'},
- {s:'word',k:'prayer',type:'long',q:'Write a short prayer or hope for this year.',ph:'Lord, this year I ask...'}
+ {a:'money',t:'p',k:'p11',q:'Giving: what do we want to give in 2027, including the new building?',goal:'e.g. Tithe plus $X extra to All In, and one surprise gift each quarter',by:'e.g. Review each quarter',step:'e.g. Set up the recurring gift',talk:'What does generous look like for us this year? What would make us glad in December?',owner:'Both'},
+ {a:'money',t:'p',k:'p12',q:'Debt and savings: what targets do we set?',goal:'e.g. Pay down $X of debt; save 3 months of reserves; $X a month into savings',by:'e.g. Dec 31, 2027',step:'e.g. Set up an automatic transfer on payday',talk:'What number would let us both sleep well?',owner:'Both'},
+ {a:'money',t:'p',k:'p13',q:'Lahontan house: keep or sell, and by when do we decide?',goal:'e.g. Decision: keep / sell; if sell, list by a set date',by:'e.g. Decide by March 31',step:'e.g. Sit down with the keep-or-sell model for one hour',hint:'The keep-or-sell model is built. Review it together.',talk:'What does each of us feel about it? What would make us say yes to selling, or to keeping?',owner:'Both'},
+ {a:'money',t:'p',k:'p14',q:'Monthly budget targets: spending, the rental and the vehicle decision',goal:'e.g. Live on $X a month; decide on the Tesla vs. keeping the Tacoma; plan for the Winnemucca rental',by:'e.g. Budget set by Jan 31; vehicle decision by June',step:'e.g. Review last quarter together and set the new numbers',talk:'Where did we overspend? Where should we spend more on purpose?',owner:'Both'},
+ {a:'money',t:'p',k:'p15',q:'One big money goal that would make 2027 a win',goal:'e.g. A set savings number, a paid-off account, or funding a dream (the plane, a property)',by:'e.g. Dec 31, 2027',step:'e.g. Open the account or set the calendar reminder',talk:'If we hit only ONE money goal, which one? Make it measurable.',owner:'Both'}
 ];
-const secName=id=>S.find(x=>x.id===id).t;
-const qs=Q.filter(x=>!x.i).length;
-const app=document.getElementById('app');
-let who=localStorage.getItem('b27_who')||'', idx=-1, back=false;
-const key=()=>'b27_'+who;
-const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'{}')}catch(e){return{}}};
-let ans={};
-const save=()=>localStorage.setItem(key(),JSON.stringify(ans));
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const total=Q.length;
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
-function shell(inner,pct,nav){
-  app.innerHTML=`<div class="top"><div class="brand">2027</div><div class="bar"><i style="width:${pct}%"></i></div><div class="who">${esc(who)}</div></div><main>${inner}</main>${nav||''}`;
-}
+const app=document.getElementById('app');
+const KEY='b27_us';
+let ans={},idx=-1,back=false;
+try{ans=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=(k,f)=>((ans[k]||{})[f]||'');
+const set=(k,f,v)=>{(ans[k]=ans[k]||{})[f]=v;save()};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function shell(inner,pct,nav){app.innerHTML=`<div class="top"><div class="brand">2027</div><div class="bar"><i style="width:${pct}%"></i></div><div class="who">Brad &amp; Chelsea</div></div><main>${inner}</main>${nav||''}`}
 function start(){
-  app.innerHTML=`<main><div class="stage"><div class="sec">Borowski Family · 2027</div><h1>Our year <span class="gold">ahead.</span></h1><p class="sub">A fun, honest, one-question-at-a-time look back at 2026 and a bold look ahead. Each of you does your own. Your answers save on this device as you go.</p><div class="picker"><button class="pick" data-w="Brad">Brad<small>I'm up first</small></button><button class="pick" data-w="Chelsea">Chelsea<small>My turn</small></button></div></div></main>`;
-  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{who=b.dataset.w;localStorage.setItem('b27_who',who);ans=load();idx=Math.min(ans._i||0,total-1);back=false;render()});
+  const has=ans._i>0;
+  app.innerHTML=`<main><div class="stage"><div class="sec">Brad &amp; Chelsea · 2027</div><h1>Our year <span class="gold">ahead.</span></h1><p class="sub">Pour a coffee, sit side by side, and do this one together. Twenty quick questions, one at a time: a few dreamy ones, and the rest turn into real goals with numbers, dates, first steps and an owner. Your answers save on this device.</p><div class="picker" style="grid-template-columns:1fr"><button class="pick" id="go">${has?"Pick up where we left off":"Let's start"}<small>${has?'Question '+Math.min(ans._i+1,total)+' of '+total:'About 20 minutes. Have fun with it.'}</small></button>${has?'<button class="btn g" id="rs" style="margin:0 auto">Start over</button>':''}</div></div></main>`;
+  document.getElementById('go').onclick=()=>{idx=Math.min(ans._i||0,total-1);back=false;render()};
+  const rs=document.getElementById('rs');if(rs)rs.onclick=()=>{if(confirm('Clear all of our answers and start over?')){ans={};save();start()}};
 }
 function render(){
-  if(idx>=total){return summary()}
+  if(idx>=total)return summary();
   const q=Q[idx];ans._i=idx;save();
   const pct=Math.round(idx/total*100);
-  let body='';
-  if(q.i){
-    body=`<div class="stage intro ${back?'back':''}"><div class="sec">${esc(secName(q.i))}</div><h1>${esc(secName(q.i))}</h1><p class="big gold">${esc(q.big)}</p><p class="sub">${esc(q.line)}</p></div>`;
+  let inner='';
+  if(q.t==='r'){
+    inner=`<div class="f"><label>${q.word?'Our word and prayer':'Our answer, together'}</label><textarea id="sh" placeholder="${esc(q.ph)}">${esc(g(q.k,'shared'))}</textarea></div>`;
   }else{
-    const v=ans[q.k];let inner='';
-    if(q.type==='text'||q.type==='word')inner=`<input type="text" id="in" value="${esc(v||'')}" placeholder="${esc(q.ph||'')}" autocomplete="off"${q.type==='word'?' style="font-size:clamp(34px,8vw,64px);font-weight:800;text-transform:capitalize"':''}>`;
-    else if(q.type==='long')inner=`<textarea id="in" placeholder="${esc(q.ph||'')}">${esc(v||'')}</textarea>`;
-    else if(q.type==='slider'){const cur=v!=null?v:Math.round((q.min+q.max)/2);inner=`<div class="slider"><div class="val" id="sv">${cur}</div><div class="vlab" id="sl">${esc(q.unit||'')}</div><input type="range" id="in" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${cur}"><div class="ends"><span>${esc(q.lo)}</span><span>${esc(q.hi)}</span></div></div>`}
-    else if(q.type==='single'||q.type==='multi'){
-      const arr=q.type==='multi'?(v||[]):[v];
-      inner=`<div class="opts">${q.opts.map((o,n)=>`<button class="opt ${q.type==='multi'?'multi':''} ${arr.includes(o)?'on':''}" data-o="${n}"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
-    }else if(q.type==='wyr'){
-      inner=`<div class="opts two wyr">${[q.a,q.b].map((o,n)=>`<button class="opt ${v===o?'on':''}" data-o="${n}">${esc(o)}</button>`).join('')}</div>`;
-    }
-    const sub=q.type==='multi'?'Pick as many as you like.':q.type==='single'?'Pick one.':q.type==='wyr'?'Go with your gut.':'';
-    body=`<div class="stage ${back?'back':''}"><div class="sec">${esc(secName(q.s))} · ${Q.slice(0,idx+1).filter(x=>!x.i).length} of ${qs}</div><h2>${esc(q.q)}</h2>${sub?`<p class="sub">${sub}</p>`:''}${inner}</div>`;
+    inner=`<div class="f"><label>Our goal (with a number)</label><textarea id="goal" placeholder="${esc(q.goal)}">${esc(g(q.k,'goal'))}</textarea></div>
+    <div class="f2"><div class="f"><label>By when</label><input id="by" type="text" placeholder="${esc(q.by)}" value="${esc(g(q.k,'by'))}"></div>
+    <div class="f"><label>First next step</label><input id="step" type="text" placeholder="${esc(q.step)}" value="${esc(g(q.k,'step'))}"></div></div>
+    <div class="f"><label>Who owns it</label><div class="chips">${['Brad','Chelsea','Both'].map(o=>`<button class="chip ${(g(q.k,'owner')||q.owner)===o?'on':''}" data-o="${o}">${o}</button>`).join('')}</div></div>`;
   }
-  const last=idx===total-1;
-  shell(body,pct,`<div class="nav"><button class="btn g" id="bk">Back</button><button class="btn p" id="nx">${last?'See my summary':'Next'}</button></div>`);
-  bind(q);
-}
-function bind(q){
+  inner+=`<details class="own" ${g(q.k,'b')||g(q.k,'c')?'open':''}><summary>+ Our own takes (optional)</summary><div class="f2"><div class="f"><label>Brad</label><textarea id="ob" style="min-height:70px" placeholder="My take...">${esc(g(q.k,'b'))}</textarea></div><div class="f"><label>Chelsea</label><textarea id="oc" style="min-height:70px" placeholder="My take...">${esc(g(q.k,'c'))}</textarea></div></div></details>`;
+  const body=`<div class="stage ${back?'back':''}"><div class="area">${esc(A[q.a])} · ${idx+1} of ${total}</div><h2>${esc(q.q)}</h2>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}<div class="talk"><b>Talk it over:</b> ${esc(q.talk)}</div>${inner}</div>`;
+  shell(body,pct,`<div class="nav"><button class="btn g" id="bk">Back</button><button class="btn p" id="nx">${idx===total-1?'See our plan':'Next'}</button></div>`);
+  const bind=(id,f)=>{const e=document.getElementById(id);if(e)e.oninput=()=>set(q.k,f,e.value)};
+  bind('sh','shared');bind('goal','goal');bind('by','by');bind('step','step');bind('ob','b');bind('oc','c');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{set(q.k,'owner',c.dataset.o);document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
   document.getElementById('bk').onclick=()=>{back=true;if(idx===0){idx=-1;start()}else{idx--;render()}};
-  document.getElementById('nx').onclick=next;
-  if(q.i)return;
-  const inp=document.getElementById('in');
-  if(inp&&q.type!=='slider'){inp.oninput=()=>{ans[q.k]=inp.value;save()};if(window.innerWidth>700)inp.focus();
-    if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter')next()}}
-  if(q.type==='slider'){
-    const sv=document.getElementById('sv'),sl=document.getElementById('sl');
-    const upd=()=>{const n=+inp.value;sv.textContent=n;ans[q.k]=n;save();let l='';if(q.labels){const ks=Object.keys(q.labels).map(Number).filter(k=>k<=n);if(ks.length)l=q.labels[Math.max(...ks)]}sl.textContent=[q.unit,l].filter(Boolean).join(' · ')};
-    inp.oninput=upd;if(ans[q.k]==null){ans[q.k]=+inp.value;save()}upd();
-  }
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    const o=q.type==='wyr'?[q.a,q.b][b.dataset.o]:q.opts[b.dataset.o];
-    if(q.type==='multi'){const a=ans[q.k]||[];ans[q.k]=a.includes(o)?a.filter(x=>x!==o):[...a,o];b.classList.toggle('on')}
-    else{ans[q.k]=o;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');save();if(q.type==='wyr'||q.type==='single')setTimeout(next,380);return}
-    save();
-  });
+  document.getElementById('nx').onclick=()=>{back=false;idx++;render();window.scrollTo(0,0)};
+  window.scrollTo(0,0);
 }
-function next(){back=false;idx++;render()}
-function fmt(q,v){
-  if(v==null||v===''||(Array.isArray(v)&&!v.length))return null;
-  if(Array.isArray(v))return v.join(', ');
-  if(q.type==='slider')return v+(q.unit?' '+q.unit:'')+(q.type==='slider'&&!q.unit?' / '+q.max:'');
-  return v;
-}
+function wordOf(){const t=(g('r5','shared')||'').trim();return t.split(/[\s,.:;—-]+/)[0]||''}
 function plain(){
-  let t=`${who}'s 2027 Goals and Planning\n`;
-  if(ans.oneword)t+=`One word: ${ans.oneword}\n`;
-  let cur='';
-  Q.filter(x=>!x.i).forEach(q=>{if(q.s!==cur){cur=q.s;t+=`\n== ${secName(cur)} ==\n`}const a=fmt(q,ans[q.k]);t+=`${q.q}\n${a||'(skipped)'}\n\n`});
+  let t='BORTOWSKI 2027: OUR YEAR AHEAD\n'.replace('BORTOWSKI','BOROWSKI');
+  t+='Brad & Chelsea Borowski\n';const w=wordOf();if(w)t+=`Our word: ${w}\n`;
+  SECT.forEach(s=>{const qs=Q.filter(x=>x.a===s);t+=`\n== ${A[s].toUpperCase()} ==\n`;qs.forEach(q=>{
+    if(q.t==='r'){t+=`${q.q}\n${g(q.k,'shared')||'(open)'}\n`}
+    else{t+=`GOAL: ${g(q.k,'goal')||'(open)'}\n  By: ${g(q.k,'by')||'-'} | First step: ${g(q.k,'step')||'-'} | Owner: ${g(q.k,'owner')||q.owner}\n`}
+    if(g(q.k,'b'))t+=`  Brad: ${g(q.k,'b')}\n`;if(g(q.k,'c'))t+=`  Chelsea: ${g(q.k,'c')}\n`;t+='\n'})});
   return t.trim();
 }
 function summary(){
-  let cur='',html='';
-  Q.filter(x=>!x.i&&x.s!=='word').forEach(q=>{
-    if(q.s!==cur){if(cur)html+='</div>';cur=q.s;html+=`<div class="sgroup"><h3>${esc(secName(cur))}</h3>`}
-    const a=fmt(q,ans[q.k]);html+=`<div class="qa"><div class="q">${esc(q.q)}</div><div class="a ${a?'':'empty'}">${esc(a||'Skipped')}</div></div>`;
+  const w=wordOf();let html='';
+  SECT.forEach(s=>{
+    html+=`<div class="sgroup"><h3>${esc(A[s])}</h3>`;
+    Q.filter(x=>x.a===s).forEach(q=>{
+      const takes=(g(q.k,'b')?`Brad: ${g(q.k,'b')}`:'')+(g(q.k,'b')&&g(q.k,'c')?' · ':'')+(g(q.k,'c')?`Chelsea: ${g(q.k,'c')}`:'');
+      if(q.t==='r'){const a=g(q.k,'shared');html+=`<div class="refl"><div class="q">${esc(q.q)}</div><div class="a ${a?'':'empty'}">${esc(a||'Still to dream on')}</div>${takes?`<div class="t">${esc(takes)}</div>`:''}</div>`}
+      else{const a=g(q.k,'goal');html+=`<div class="goal"><div class="g ${a?'':'empty'}">${esc(a||'Goal still to set: '+q.q)}</div><div class="m"><span><b>By</b> ${esc(g(q.k,'by')||'to set')}</span><span><b>First step</b> ${esc(g(q.k,'step')||'to set')}</span><span><b>Owner</b> ${esc(g(q.k,'owner')||q.owner)}</span></div>${takes?`<div class="t">${esc(takes)}</div>`:''}</div>`}
+    });html+='</div>';
   });
-  html+='</div>';
-  const goals=[1,2,3].map(n=>`<div class="qa"><div class="q">Goal ${n}</div><div class="a ${ans['g'+n]?'':'empty'}">${esc(ans['g'+n]||'Skipped')}</div><div class="q" style="margin-top:8px">First step</div><div class="a ${ans['g'+n+'s']?'':'empty'}">${esc(ans['g'+n+'s']||'Skipped')}</div></div>`).join('');
-  shell(`<div class="sum"><div class="hero"><div class="sec">${esc(who)} · 2027</div><h2>Your word for the year</h2><div class="word">${esc(ans.oneword||'—')}</div><p class="sub">${esc(ans.prayer||'Here is to a year of faithful steps, big adventures, and a lot of grace.')}</p></div><div class="sgroup"><h3>Top 3 goals and first steps</h3>${goals}</div>${html}<div class="acts"><button class="btn p" id="pr">Print or save as PDF</button><button class="btn g" id="cp">Copy my answers</button><button class="btn g" id="ed">Edit answers</button><button class="btn g" id="sw">Switch person</button></div><p class="foot">Living Stones South Reno · Brad &amp; Chelsea Borowski · 2027. Saved on this device only.</p></div>`,100);
+  const done=Q.filter(q=>q.t==='p'&&g(q.k,'goal')).length;
+  shell(`<div class="sum"><div class="hero"><div class="sec">Brad &amp; Chelsea Borowski · 2027</div><h2>Our year ahead</h2>${w?`<div class="word">${esc(w)}</div>`:''}<p class="sub">${done} of 15 goals set. Here is to a year of faithful steps, big adventures and a lot of grace.</p></div>${html}<div class="acts"><button class="btn p" id="pr">Print or save as PDF</button><button class="btn p" id="em">Email to Brad</button><button class="btn g" id="dl">Download</button><button class="btn g" id="ed">Edit answers</button></div><p class="foot">Living Stones South Reno · Saved on this device only</p></div>`,100);
   document.getElementById('pr').onclick=()=>window.print();
-  document.getElementById('cp').onclick=()=>{const t=plain();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied to clipboard'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copied to clipboard')})};
+  document.getElementById('dl').onclick=()=>{const b=new Blob([plain()],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Borowski-2027-Goals.txt';document.body.appendChild(a);a.click();a.remove();toast('Downloaded')};
+  document.getElementById('em').onclick=()=>{const t=plain();const sub=encodeURIComponent('Our 2027 goals (Brad & Chelsea)');let body=t;if(body.length>1700){body=body.slice(0,1650)+'\n\n...(full list: tap Download and attach it)'}
+    try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}
+    toast('Opening email. Full copy is on your clipboard.');location.href=`mailto:brad@lschurches.com?subject=${sub}&body=${encodeURIComponent(body)}`};
   document.getElementById('ed').onclick=()=>{idx=0;back=false;render()};
-  document.getElementById('sw').onclick=()=>{idx=-1;start()};
   window.scrollTo(0,0);
 }
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx>=0&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){next()}});
-if(who&&location.hash==='#summary'){ans=load();idx=total;summary()}else start();
+if(location.hash==='#summary'&&ans._i!=null){idx=total;summary()}else start();
 </script>
 </body>
 </html>
