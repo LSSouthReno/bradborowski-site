@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>2027 · Our Year Ahead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f0e6;--card:#fffaf1;--ink:#2b2218;--mute:#7a6b58;--gold:#D4AF37;--bronze:#9C7A26;--line:#e4d8c3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Montserrat',sans-serif;background:radial-gradient(1200px 700px at 80% -10%,#efe2c4 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#ecd9b0 0,transparent 55%),var(--bg);color:var(--ink);overflow-x:hidden}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;padding:14px 20px;display:flex;align-items:center;gap:14px;background:linear-gradient(var(--bg),rgba(246,240,230,0))}
+.brand{font-weight:800;letter-spacing:.18em;font-size:11px;color:var(--bronze);white-space:nowrap}
+.bar{flex:1;height:5px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bronze),var(--gold));border-radius:9px;transition:width .5s ease}
+.who{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:84px 22px 110px}
+.stage{width:100%;max-width:760px;animation:in .45s cubic-bezier(.2,.7,.2,1)}
+.stage.back{animation:inb .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.sec{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);margin-bottom:18px}
+h1{font-size:clamp(34px,7vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(26px,5vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.sub{font-size:clamp(15px,2.4vw,19px);color:var(--mute);margin-top:14px;line-height:1.5;font-weight:400}
+.gold{color:var(--bronze)}
+.intro .big{font-size:clamp(22px,4vw,34px);font-weight:600;line-height:1.3;margin-top:8px;max-width:620px}
+.emoji{font-size:0}
+textarea,input[type=text]{width:100%;margin-top:30px;background:transparent;border:0;border-bottom:2px solid var(--bronze);font:500 clamp(20px,3.6vw,30px) 'Montserrat',sans-serif;color:var(--ink);padding:10px 2px;outline:none;resize:none}
+textarea{min-height:130px;border:2px solid var(--line);border-bottom:2px solid var(--bronze);border-radius:14px;padding:16px;background:var(--card);font-size:clamp(17px,2.6vw,22px);line-height:1.5}
+input:focus,textarea:focus{border-color:var(--gold)}
+.opts{display:grid;gap:12px;margin-top:28px}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.opts.two{grid-template-columns:1fr}}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;font:600 clamp(15px,2.3vw,19px) 'Montserrat',sans-serif;color:var(--ink);text-align:left;cursor:pointer;transition:.18s;display:flex;gap:12px;align-items:center}
+.opt:hover{border-color:var(--gold);transform:translateY(-1px)}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--bronze);flex:none;transition:.18s}
+.opt.multi .dot{border-radius:7px}
+.opt.on{background:linear-gradient(135deg,#f3e3b3,#ecd08a);border-color:var(--bronze)}
+.opt.on .dot{background:var(--bronze);box-shadow:inset 0 0 0 4px #f3e3b3}
+.wyr .opt{justify-content:center;text-align:center;min-height:130px;font-size:clamp(17px,3vw,24px);font-weight:700}
+.or{grid-column:1/-1;text-align:center;font-weight:800;letter-spacing:.2em;color:var(--bronze);font-size:12px;display:none}
+.slider{margin-top:50px}
+.val{font-size:clamp(56px,14vw,110px);font-weight:800;color:var(--bronze);line-height:1;text-align:center}
+.vlab{text-align:center;color:var(--mute);font-weight:500;margin-top:6px;min-height:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:9px;background:var(--line);margin-top:34px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--bronze));border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--bronze);border:4px solid #fff;cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute);margin-top:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;padding:16px 20px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;background:linear-gradient(rgba(246,240,230,0),var(--bg) 40%)}
+.btn{font:700 15px 'Montserrat',sans-serif;border:0;border-radius:50px;padding:15px 30px;cursor:pointer;transition:.18s;letter-spacing:.02em}
+.btn.p{background:linear-gradient(135deg,var(--gold),var(--bronze));color:#fff;box-shadow:0 6px 18px rgba(156,122,38,.35)}
+.btn.p:hover{transform:translateY(-2px)}
+.btn.g{background:transparent;color:var(--bronze);border:2px solid var(--line)}
+.btn.g:hover{border-color:var(--bronze)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.pick{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:34px 16px;font:800 clamp(22px,4vw,32px) 'Montserrat',sans-serif;color:var(--ink);cursor:pointer;transition:.2s}
+.pick small{display:block;font:500 12px 'Montserrat';color:var(--mute);margin-top:8px}
+.pick:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 26px rgba(156,122,38,.18)}
+/* summary */
+.sum{max-width:860px;margin:0 auto;padding:40px 22px 120px}
+.sum .hero{text-align:center;padding:30px 0 20px;border-bottom:3px solid var(--gold);margin-bottom:10px}
+.sum .word{font-size:clamp(50px,13vw,110px);font-weight:800;color:var(--bronze);letter-spacing:-.02em;line-height:1;margin:14px 0}
+.sgroup{margin-top:34px;break-inside:avoid}
+.sgroup h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.qa{padding:12px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+.qa .q{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.qa .a{font-size:16px;font-weight:600;line-height:1.5;white-space:pre-wrap}
+.qa .a.empty{color:#b9ab94;font-weight:400;font-style:italic}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:40px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:40px;font-weight:600;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media print{body{background:#fff}.top,.nav,.acts,.toast{display:none!important}.sum{padding:0}.qa .a{font-size:13px}@page{margin:16mm}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const S=[
+ {id:'intro',t:'Welcome'},
+ {id:'review',t:'Year in review'},{id:'faith',t:'Faith & family'},{id:'marriage',t:'Marriage & together time'},
+ {id:'money',t:'Money'},{id:'work',t:'Work & calling'},{id:'fly',t:'Flying'},{id:'health',t:'Health & training'},
+ {id:'learn',t:'Learning'},{id:'fun',t:'Fun & adventure'},{id:'home',t:'Home'},{id:'word',t:'2027'}
+];
+const Q=[
+ {i:'review',big:"Let's look back before we look forward.",line:"Grab a coffee. Be honest, be generous with yourself, and have fun with it."},
+ {s:'review',k:'wins',type:'long',q:'What were your biggest wins of 2026?',ph:'The things you are proud of...'},
+ {s:'review',k:'hard',type:'long',q:'What was the hardest thing you walked through this year?',ph:'It is okay to be real here.'},
+ {s:'review',k:'surprise',type:'long',q:'What surprised you most in 2026?',ph:'Good or bad, expected or not.'},
+ {s:'review',k:'rate',type:'slider',q:'How would you rate 2026 overall?',min:1,max:10,lo:'Rough',hi:'Best year ever',labels:{1:'Survived it',4:'Mixed bag',7:'Pretty great',10:'Unforgettable'}},
+ {s:'review',k:'grateful',type:'text',q:'One thing you are most grateful for from this year?',ph:'A person, a moment, a gift...'},
+ {s:'review',k:'letgo',type:'text',q:'What are you ready to leave behind in 2026?',ph:'A habit, a worry, a grudge...'},
+
+ {i:'faith',big:"Everything else grows from here.",line:"Roots first. Strong roots mean a strong tree."},
+ {s:'faith',k:'walk',type:'slider',q:'How close does your walk with God feel right now?',min:1,max:10,lo:'Distant',hi:'Right beside me',labels:{1:'Dry season',5:'Steady',8:'Growing',10:'On fire'}},
+ {s:'faith',k:'rhythm',type:'multi',q:'Which rhythms do you want in 2027?',opts:['Daily time in the Word','Daily prayer','Weekly Sabbath, protected','Scripture memory','Journaling','Fasting now and then','Reading a book on theology or biography','Serving someone outside church']},
+ {s:'faith',k:'read',type:'text',q:'What is one book of the Bible you want to really dig into?',ph:'Romans? Psalms? Something surprising?'},
+ {s:'faith',k:'family',type:'long',q:'How do you want to shepherd your family spiritually this year?',ph:'Family worship, prayer at dinner, one-on-one time...'},
+ {s:'faith',k:'wyr1',type:'wyr',q:'Would you rather...',a:'Spend a quiet morning in prayer on a mountain trail',b:'Lead a lively family worship night in the living room'},
+
+ {i:'marriage',big:"The two of you are the team.",line:"Dream together, laugh together. This section is the fun one."},
+ {s:'marriage',k:'mstate',type:'slider',q:'How is your marriage feeling these days?',min:1,max:10,lo:'Needs attention',hi:'Thriving',labels:{1:'Running on fumes',5:'Solid, could be sweeter',8:'Really good',10:'Honeymoon vibes'}},
+ {s:'marriage',k:'date',type:'single',q:'How often should we have a real date night?',opts:['Weekly','Every two weeks','Monthly','Whenever we can swing it (let us be intentional)']},
+ {s:'marriage',k:'datetype',type:'multi',q:'What kind of time together fills your tank?',opts:['Long dinners','Hikes and drives','Fishing or hunting trips','Movie nights','Serving together','Weekend getaways','Deep conversations','Just being home, no agenda']},
+ {s:'marriage',k:'wyr2',type:'wyr',q:'Would you rather...',a:'A surprise weekend away, no plans',b:'A perfectly planned trip with a full itinerary'},
+ {s:'marriage',k:'need',type:'long',q:'What is one thing that would make our marriage stronger this year?',ph:'Something you could ask for, or offer.'},
+ {s:'marriage',k:'thanks',type:'long',q:'Write one thing you love and admire about your spouse.',ph:'They will read this. Make it count.'},
+
+ {i:'money',big:"Steward it well, hold it loosely.",line:"Themes and priorities only here. Nothing private belongs on this page."},
+ {s:'money',k:'peace',type:'slider',q:'How do you feel about our finances right now?',min:1,max:10,lo:'Stressed',hi:'At peace',labels:{1:'Anxious',5:'Okay',8:'Confident',10:'Total peace'}},
+ {s:'money',k:'mpri',type:'multi',q:'What should our money work toward in 2027?',opts:['Generous giving beyond the tithe','Building reserves','Paying debt down faster','The new church building, All In','Rental house in Winnemucca','A vehicle decision','Travel and experiences','Investing for the long term']},
+ {s:'money',k:'car',type:'wyr',q:'Vehicle decision. Would you rather...',a:'Make the move to the Tesla',b:'Keep driving the Tacoma and let it run'},
+ {s:'money',k:'lahontan',type:'single',q:'The Lahontan property. Where is your gut?',opts:['Keep it, it is a long-term hold','Sell it and put the cash to work','Still not sure, let us pray and decide by a date','I need more information first']},
+ {s:'money',k:'rental',type:'single',q:'The Winnemucca rental house. What is the move?',opts:['Keep as is','Keep and improve it','Sell when the timing is right','Talk it through together']},
+ {s:'money',k:'allin',type:'long',q:'How do you want to be part of the church\'s new building journey, and All In, this year?',ph:'Giving, praying, serving, inviting...'},
+ {s:'money',k:'moneyvision',type:'text',q:'In one sentence, what does financial health look like at the end of 2027?',ph:'Finish this: By December we will...'},
+
+ {i:'work',big:"Called, not just employed.",line:"What does faithful, fruitful work look like this year?"},
+ {s:'work',k:'wfeel',type:'slider',q:'How energized are you by your work right now?',min:1,max:10,lo:'Drained',hi:'Fired up',labels:{1:'Running on empty',5:'Steady',8:'Energized',10:'Living the calling'}},
+ {s:'work',k:'wfocus',type:'multi',q:'Where should the focus be at Living Stones South Reno?',opts:['Building project progress','Staff health and growth','Systems and simplicity','Raising up leaders','Financial stewardship','Serving teams and volunteers','Reaching new families','Protecting margin and rest']},
+ {s:'work',k:'wdo',type:'long',q:'What is one thing you want to do better at work this year?',ph:'A habit, a boundary, a skill...'},
+ {s:'work',k:'wstop',type:'text',q:'What is one thing you want to stop doing, delegate, or say no to?',ph:'Be brave.'},
+
+ {i:'fly',big:"Eyes up.",line:"Student pilot in the Maule. Time to chart the course."},
+ {s:'fly',k:'fly',type:'single',q:'When do you want the checkride done?',opts:['By spring','By summer','By fall','By the end of 2027','Enjoy the journey, no deadline']},
+ {s:'fly',k:'flyhrs',type:'slider',q:'How often do you want to fly?',min:0,max:8,lo:'Rarely',hi:'Constantly',labels:{0:'Not this year',2:'Twice a month',4:'Weekly',8:'Every chance'},unit:'flights / month'},
+ {s:'fly',k:'flytrip',type:'text',q:'Dream destination once you are licensed?',ph:'A grass strip, a lake, a friend...'},
+
+ {i:'health',big:"Strong body, steady mind.",line:"Lifting, Whoop, and sleep. Small and steady beats big and brief."},
+ {s:'health',k:'hstate',type:'slider',q:'How do you feel physically right now?',min:1,max:10,lo:'Worn down',hi:'Strong',labels:{1:'Rough',5:'Okay',8:'Strong',10:'Peak'}},
+ {s:'health',k:'lift',type:'slider',q:'How many training days per week feels right?',min:0,max:7,lo:'Rest',hi:'Every day',labels:{0:'Zero',3:'Three',4:'Four',5:'Five',7:'Daily'},unit:'days / week'},
+ {s:'health',k:'hgoal',type:'multi',q:'What are your health goals?',opts:['Hit a strength number','Better Whoop recovery','Sleep 7.5+ hours','Eat on purpose','Lose a few pounds','Mobility and injury-free','Run or conditioning goal','Train together as a couple']},
+ {s:'health',k:'wyr3',type:'wyr',q:'Would you rather...',a:'A 5am lift before the house wakes up',b:'An evening session with music up loud'},
+
+ {i:'learn',big:"A curious mind stays young.",line:"German and Spanish await. Even ten minutes a day adds up."},
+ {s:'learn',k:'lang',type:'multi',q:'Which languages will you work on?',opts:['German','Spanish','Both','Neither this year']},
+ {s:'learn',k:'langgoal',type:'text',q:'What is a realistic language goal for 2027?',ph:'Hold a 5-minute conversation, read a chapter...'},
+ {s:'learn',k:'langmin',type:'slider',q:'How many minutes a day can you commit?',min:0,max:60,lo:'None',hi:'An hour',labels:{0:'Not yet',10:'Ten',20:'Twenty',30:'Thirty',60:'An hour'},unit:'min / day',step:5},
+ {s:'learn',k:'books',type:'slider',q:'How many books will you read?',min:0,max:50,lo:'Zero',hi:'Bookworm',labels:{0:'None',12:'One a month',24:'Two a month',50:'Fifty'},unit:'books'},
+
+ {i:'fun',big:"Make memories on purpose.",line:"Alaska, rivers, ridgelines. Life is meant to be enjoyed."},
+ {s:'fun',k:'adv',type:'multi',q:'Which adventures are calling in 2027?',opts:['Alaska trip','Fly-fishing','Elk or deer hunting','Backpacking','Camping with the family','Road trip','A new state or country','Learn a new outdoor skill']},
+ {s:'fun',k:'wyr4',type:'wyr',q:'Would you rather...',a:'Fish a quiet river at dawn',b:'Glass an alpine basin for elk at sunrise'},
+ {s:'fun',k:'wyr5',type:'wyr',q:'Would you rather...',a:'One big epic trip',b:'Four smaller adventures, one each season'},
+ {s:'fun',k:'bucket',type:'long',q:'Name one adventure you want to have before the year ends.',ph:'Go big.'},
+
+ {i:'home',big:"Where life happens.",line:"Home should be a place that refills you."},
+ {s:'home',k:'hproj',type:'multi',q:'What should we tackle around the house?',opts:['Declutter and simplify','Yard and garden','Garage or gym upgrades','Paint or refresh rooms','Organize the paperwork','Make a guest-ready space','Host more people','Nothing, just enjoy it']},
+ {s:'home',k:'hosp',type:'single',q:'How often do we want people in our home?',opts:['Weekly','A couple times a month','Monthly','Seasonally, big gatherings']},
+ {s:'home',k:'hfeel',type:'text',q:'How do you want our home to feel?',ph:'Three words...'},
+
+ {i:'word',big:"Now pull it all together.",line:"One word. Three goals. First steps. This is the heart of the year."},
+ {s:'word',k:'oneword',type:'word',q:'Your ONE WORD for 2027',ph:'Type one word...'},
+ {s:'word',k:'g1',type:'text',q:'Goal #1 for 2027',ph:'The most important thing...'},
+ {s:'word',k:'g1s',type:'text',q:'Goal #1: What is the very first step, and when?',ph:'Something you can do this week.'},
+ {s:'word',k:'g2',type:'text',q:'Goal #2 for 2027',ph:'What else matters?'},
+ {s:'word',k:'g2s',type:'text',q:'Goal #2: First step, and when?',ph:'Something you can do this month.'},
+ {s:'word',k:'g3',type:'text',q:'Goal #3 for 2027',ph:'One more, and then you are done.'},
+ {s:'word',k:'g3s',type:'text',q:'Goal #3: First step, and when?',ph:'Make it small and doable.'},
+ {s:'word',k:'prayer',type:'long',q:'Write a short prayer or hope for this year.',ph:'Lord, this year I ask...'}
+];
+const secName=id=>S.find(x=>x.id===id).t;
+const qs=Q.filter(x=>!x.i).length;
+const app=document.getElementById('app');
+let who=localStorage.getItem('b27_who')||'', idx=-1, back=false;
+const key=()=>'b27_'+who;
+const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'{}')}catch(e){return{}}};
+let ans={};
+const save=()=>localStorage.setItem(key(),JSON.stringify(ans));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const total=Q.length;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function shell(inner,pct,nav){
+  app.innerHTML=`<div class="top"><div class="brand">2027</div><div class="bar"><i style="width:${pct}%"></i></div><div class="who">${esc(who)}</div></div><main>${inner}</main>${nav||''}`;
+}
+function start(){
+  app.innerHTML=`<main><div class="stage"><div class="sec">Borowski Family · 2027</div><h1>Our year <span class="gold">ahead.</span></h1><p class="sub">A fun, honest, one-question-at-a-time look back at 2026 and a bold look ahead. Each of you does your own. Your answers save on this device as you go.</p><div class="picker"><button class="pick" data-w="Brad">Brad<small>I'm up first</small></button><button class="pick" data-w="Chelsea">Chelsea<small>My turn</small></button></div></div></main>`;
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{who=b.dataset.w;localStorage.setItem('b27_who',who);ans=load();idx=Math.min(ans._i||0,total-1);back=false;render()});
+}
+function render(){
+  if(idx>=total){return summary()}
+  const q=Q[idx];ans._i=idx;save();
+  const pct=Math.round(idx/total*100);
+  let body='';
+  if(q.i){
+    body=`<div class="stage intro ${back?'back':''}"><div class="sec">${esc(secName(q.i))}</div><h1>${esc(secName(q.i))}</h1><p class="big gold">${esc(q.big)}</p><p class="sub">${esc(q.line)}</p></div>`;
+  }else{
+    const v=ans[q.k];let inner='';
+    if(q.type==='text'||q.type==='word')inner=`<input type="text" id="in" value="${esc(v||'')}" placeholder="${esc(q.ph||'')}" autocomplete="off"${q.type==='word'?' style="font-size:clamp(34px,8vw,64px);font-weight:800;text-transform:capitalize"':''}>`;
+    else if(q.type==='long')inner=`<textarea id="in" placeholder="${esc(q.ph||'')}">${esc(v||'')}</textarea>`;
+    else if(q.type==='slider'){const cur=v!=null?v:Math.round((q.min+q.max)/2);inner=`<div class="slider"><div class="val" id="sv">${cur}</div><div class="vlab" id="sl">${esc(q.unit||'')}</div><input type="range" id="in" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${cur}"><div class="ends"><span>${esc(q.lo)}</span><span>${esc(q.hi)}</span></div></div>`}
+    else if(q.type==='single'||q.type==='multi'){
+      const arr=q.type==='multi'?(v||[]):[v];
+      inner=`<div class="opts">${q.opts.map((o,n)=>`<button class="opt ${q.type==='multi'?'multi':''} ${arr.includes(o)?'on':''}" data-o="${n}"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
+    }else if(q.type==='wyr'){
+      inner=`<div class="opts two wyr">${[q.a,q.b].map((o,n)=>`<button class="opt ${v===o?'on':''}" data-o="${n}">${esc(o)}</button>`).join('')}</div>`;
+    }
+    const sub=q.type==='multi'?'Pick as many as you like.':q.type==='single'?'Pick one.':q.type==='wyr'?'Go with your gut.':'';
+    body=`<div class="stage ${back?'back':''}"><div class="sec">${esc(secName(q.s))} · ${Q.slice(0,idx+1).filter(x=>!x.i).length} of ${qs}</div><h2>${esc(q.q)}</h2>${sub?`<p class="sub">${sub}</p>`:''}${inner}</div>`;
+  }
+  const last=idx===total-1;
+  shell(body,pct,`<div class="nav"><button class="btn g" id="bk">Back</button><button class="btn p" id="nx">${last?'See my summary':'Next'}</button></div>`);
+  bind(q);
+}
+function bind(q){
+  document.getElementById('bk').onclick=()=>{back=true;if(idx===0){idx=-1;start()}else{idx--;render()}};
+  document.getElementById('nx').onclick=next;
+  if(q.i)return;
+  const inp=document.getElementById('in');
+  if(inp&&q.type!=='slider'){inp.oninput=()=>{ans[q.k]=inp.value;save()};if(window.innerWidth>700)inp.focus();
+    if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter')next()}}
+  if(q.type==='slider'){
+    const sv=document.getElementById('sv'),sl=document.getElementById('sl');
+    const upd=()=>{const n=+inp.value;sv.textContent=n;ans[q.k]=n;save();let l='';if(q.labels){const ks=Object.keys(q.labels).map(Number).filter(k=>k<=n);if(ks.length)l=q.labels[Math.max(...ks)]}sl.textContent=[q.unit,l].filter(Boolean).join(' · ')};
+    inp.oninput=upd;if(ans[q.k]==null){ans[q.k]=+inp.value;save()}upd();
+  }
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=q.type==='wyr'?[q.a,q.b][b.dataset.o]:q.opts[b.dataset.o];
+    if(q.type==='multi'){const a=ans[q.k]||[];ans[q.k]=a.includes(o)?a.filter(x=>x!==o):[...a,o];b.classList.toggle('on')}
+    else{ans[q.k]=o;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');save();if(q.type==='wyr'||q.type==='single')setTimeout(next,380);return}
+    save();
+  });
+}
+function next(){back=false;idx++;render()}
+function fmt(q,v){
+  if(v==null||v===''||(Array.isArray(v)&&!v.length))return null;
+  if(Array.isArray(v))return v.join(', ');
+  if(q.type==='slider')return v+(q.unit?' '+q.unit:'')+(q.type==='slider'&&!q.unit?' / '+q.max:'');
+  return v;
+}
+function plain(){
+  let t=`${who}'s 2027 Goals and Planning\n`;
+  if(ans.oneword)t+=`One word: ${ans.oneword}\n`;
+  let cur='';
+  Q.filter(x=>!x.i).forEach(q=>{if(q.s!==cur){cur=q.s;t+=`\n== ${secName(cur)} ==\n`}const a=fmt(q,ans[q.k]);t+=`${q.q}\n${a||'(skipped)'}\n\n`});
+  return t.trim();
+}
+function summary(){
+  let cur='',html='';
+  Q.filter(x=>!x.i&&x.s!=='word').forEach(q=>{
+    if(q.s!==cur){if(cur)html+='</div>';cur=q.s;html+=`<div class="sgroup"><h3>${esc(secName(cur))}</h3>`}
+    const a=fmt(q,ans[q.k]);html+=`<div class="qa"><div class="q">${esc(q.q)}</div><div class="a ${a?'':'empty'}">${esc(a||'Skipped')}</div></div>`;
+  });
+  html+='</div>';
+  const goals=[1,2,3].map(n=>`<div class="qa"><div class="q">Goal ${n}</div><div class="a ${ans['g'+n]?'':'empty'}">${esc(ans['g'+n]||'Skipped')}</div><div class="q" style="margin-top:8px">First step</div><div class="a ${ans['g'+n+'s']?'':'empty'}">${esc(ans['g'+n+'s']||'Skipped')}</div></div>`).join('');
+  shell(`<div class="sum"><div class="hero"><div class="sec">${esc(who)} · 2027</div><h2>Your word for the year</h2><div class="word">${esc(ans.oneword||'—')}</div><p class="sub">${esc(ans.prayer||'Here is to a year of faithful steps, big adventures, and a lot of grace.')}</p></div><div class="sgroup"><h3>Top 3 goals and first steps</h3>${goals}</div>${html}<div class="acts"><button class="btn p" id="pr">Print or save as PDF</button><button class="btn g" id="cp">Copy my answers</button><button class="btn g" id="ed">Edit answers</button><button class="btn g" id="sw">Switch person</button></div><p class="foot">Living Stones South Reno · Brad &amp; Chelsea Borowski · 2027. Saved on this device only.</p></div>`,100);
+  document.getElementById('pr').onclick=()=>window.print();
+  document.getElementById('cp').onclick=()=>{const t=plain();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied to clipboard'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copied to clipboard')})};
+  document.getElementById('ed').onclick=()=>{idx=0;back=false;render()};
+  document.getElementById('sw').onclick=()=>{idx=-1;start()};
+  window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx>=0&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){next()}});
+if(who&&location.hash==='#summary'){ans=load();idx=total;summary()}else start();
+</script>
+</body>
+</html>
